@@ -1,0 +1,114 @@
+{
+  "description": "Whole-set allocation vs one-at-a-time, test days 511-600 (synthetic; simulation finding).",
+  "bundles": {
+    "Critical": {
+      "icu_bed": 1,
+      "ventilator": 1,
+      "oxygen": 2,
+      "nurse_slot": 2
+    },
+    "Severe": {
+      "icu_bed": 1,
+      "oxygen": 1,
+      "nurse_slot": 2
+    },
+    "Moderate": {
+      "general_bed": 1,
+      "oxygen": 1,
+      "nurse_slot": 1
+    },
+    "Mild": {
+      "general_bed": 1,
+      "nurse_slot": 1
+    }
+  },
+  "priority_weights": {
+    "Critical": 8,
+    "Severe": 4,
+    "Moderate": 2,
+    "Mild": 1
+  },
+  "days_with_any_stranding_current": 89,
+  "total": [
+    {
+      "policy": "current_sequential",
+      "weighted_served": 1631,
+      "patients": 1557,
+      "fully_served": 535,
+      "allocated_units": 3493,
+      "stranded_units": 1694,
+      "transfers": 0,
+      "served_Critical": 102,
+      "total_Critical": 257,
+      "served_Severe": 61,
+      "total_Severe": 207,
+      "served_Moderate": 199,
+      "total_Moderate": 553,
+      "served_Mild": 173,
+      "total_Mild": 540,
+      "stranded_share": 0.485,
+      "fully_served_rate": 0.3436,
+      "critical_served_rate": 0.3969
+    },
+    {
+      "policy": "greedy_bundle",
+      "weighted_served": 1708,
+      "patients": 1557,
+      "fully_served": 586,
+      "allocated_units": 1927,
+      "stranded_units": 0,
+      "transfers": 0,
+      "served_Critical": 102,
+      "total_Critical": 257,
+      "served_Severe": 61,
+      "total_Severe": 207,
+      "served_Moderate": 225,
+      "total_Moderate": 553,
+      "served_Mild": 198,
+      "total_Mild": 540,
+      "stranded_share": 0.0,
+      "fully_served_rate": 0.3764,
+      "critical_served_rate": 0.3969
+    },
+    {
+      "policy": "ip_bundle_local",
+      "weighted_served": 1708,
+      "patients": 1557,
+      "fully_served": 586,
+      "allocated_units": 1927,
+      "stranded_units": 0,
+      "transfers": 0,
+      "served_Critical": 102,
+      "total_Critical": 257,
+      "served_Severe": 61,
+      "total_Severe": 207,
+      "served_Moderate": 225,
+      "total_Moderate": 553,
+      "served_Mild": 198,
+      "total_Mild": 540,
+      "stranded_share": 0.0,
+      "fully_served_rate": 0.3764,
+      "critical_served_rate": 0.3969
+    },
+    {
+      "policy": "ip_bundle_network",
+      "weighted_served": 3199,
+      "patients": 1557,
+      "fully_served": 1003,
+      "allocated_units": 3956,
+      "stranded_units": 0,
+      "transfers": 481,
+      "served_Critical": 204,
+      "total_Critical": 257,
+      "served_Severe": 115,
+      "total_Severe": 207,
+      "served_Moderate": 423,
+      "total_Moderate": 553,
+      "served_Mild": 261,
+      "total_Mild": 540,
+      "stranded_share": 0.0,
+      "fully_served_rate": 0.6442,
+      "critical_served_rate": 0.7938
+    }
+  ]
+}

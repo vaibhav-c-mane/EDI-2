@@ -1,0 +1,159 @@
+{
+  "description": "Look-ahead transfer MIP vs greedy, test days 511-598 (synthetic; simulation finding).",
+  "settings": {
+    "los_days": {
+      "icu": 3,
+      "general": 4
+    },
+    "horizon_days": 3,
+    "lookahead_weights": {
+      "1": 0.7,
+      "2": 0.5
+    },
+    "solver": "CBC via PuLP"
+  },
+  "by_ward": [
+    {
+      "ward": "general",
+      "policy": "greedy_today",
+      "transfers": 37,
+      "boomerangs": 0,
+      "waiting_patient_days": 0,
+      "km": 379.6217,
+      "overflow_days": 0,
+      "boomerang_rate": 0.0
+    },
+    {
+      "ward": "general",
+      "policy": "mip_naive",
+      "transfers": 38,
+      "boomerangs": 1,
+      "waiting_patient_days": 0,
+      "km": 320.4083,
+      "overflow_days": 0,
+      "boomerang_rate": 0.0263
+    },
+    {
+      "ward": "general",
+      "policy": "mip_corrected",
+      "transfers": 38,
+      "boomerangs": 1,
+      "waiting_patient_days": 0,
+      "km": 321.1557,
+      "overflow_days": 0,
+      "boomerang_rate": 0.0263
+    },
+    {
+      "ward": "general",
+      "policy": "mip_corrected_p80",
+      "transfers": 38,
+      "boomerangs": 1,
+      "waiting_patient_days": 0,
+      "km": 325.7957,
+      "overflow_days": 0,
+      "boomerang_rate": 0.0263
+    },
+    {
+      "ward": "general",
+      "policy": "mip_oracle",
+      "transfers": 37,
+      "boomerangs": 0,
+      "waiting_patient_days": 0,
+      "km": 316.9664,
+      "overflow_days": 0,
+      "boomerang_rate": 0.0
+    },
+    {
+      "ward": "icu",
+      "policy": "greedy_today",
+      "transfers": 73,
+      "boomerangs": 22,
+      "waiting_patient_days": 0,
+      "km": 595.7091,
+      "overflow_days": 0,
+      "boomerang_rate": 0.3014
+    },
+    {
+      "ward": "icu",
+      "policy": "mip_naive",
+      "transfers": 71,
+      "boomerangs": 20,
+      "waiting_patient_days": 0,
+      "km": 616.4416,
+      "overflow_days": 0,
+      "boomerang_rate": 0.2817
+    },
+    {
+      "ward": "icu",
+      "policy": "mip_corrected",
+      "transfers": 70,
+      "boomerangs": 18,
+      "waiting_patient_days": 0,
+      "km": 604.2166,
+      "overflow_days": 0,
+      "boomerang_rate": 0.2571
+    },
+    {
+      "ward": "icu",
+      "policy": "mip_corrected_p80",
+      "transfers": 62,
+      "boomerangs": 10,
+      "waiting_patient_days": 0,
+      "km": 548.2775,
+      "overflow_days": 0,
+      "boomerang_rate": 0.1613
+    },
+    {
+      "ward": "icu",
+      "policy": "mip_oracle",
+      "transfers": 60,
+      "boomerangs": 7,
+      "waiting_patient_days": 0,
+      "km": 485.0947,
+      "overflow_days": 0,
+      "boomerang_rate": 0.1167
+    }
+  ],
+  "total": [
+    {
+      "policy": "greedy_today",
+      "transfers": 110,
+      "boomerangs": 22,
+      "waiting_patient_days": 0,
+      "km": 975.3308,
+      "boomerang_rate": 0.2
+    },
+    {
+      "policy": "mip_corrected",
+      "transfers": 108,
+      "boomerangs": 19,
+      "waiting_patient_days": 0,
+      "km": 925.3722,
+      "boomerang_rate": 0.1759
+    },
+    {
+      "policy": "mip_corrected_p80",
+      "transfers": 100,
+      "boomerangs": 11,
+      "waiting_patient_days": 0,
+      "km": 874.0732,
+      "boomerang_rate": 0.11
+    },
+    {
+      "policy": "mip_naive",
+      "transfers": 109,
+      "boomerangs": 21,
+      "waiting_patient_days": 0,
+      "km": 936.8499,
+      "boomerang_rate": 0.1927
+    },
+    {
+      "policy": "mip_oracle",
+      "transfers": 97,
+      "boomerangs": 7,
+      "waiting_patient_days": 0,
+      "km": 802.0611,
+      "boomerang_rate": 0.0722
+    }
+  ]
+}
