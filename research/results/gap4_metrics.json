@@ -1,0 +1,2982 @@
+{
+  "description": "Stale bed data + herding, hourly ICU network simulation (synthetic; simulation finding).",
+  "settings": {
+    "capacities": [
+      6,
+      10,
+      4,
+      4,
+      8
+    ],
+    "hours": 2160,
+    "warmup_hours": 168,
+    "seeds": 30,
+    "los_mean_h": 72.0,
+    "loads": {
+      "normal": 1.0,
+      "surge": 1.3
+    },
+    "delays_h": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      12,
+      24
+    ],
+    "max_hops": 3
+  },
+  "per_90_days_mean_ci": {
+    "normal": {
+      "delay_0h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 7.5667,
+            "ci95": [
+              4.5003,
+              10.633
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 5.7,
+            "ci95": [
+              3.4306,
+              7.9694
+            ]
+          },
+          "unplaced": {
+            "mean": 1.8667,
+            "ci95": [
+              1.0381,
+              2.6952
+            ]
+          },
+          "transfers": {
+            "mean": 90.9333,
+            "ci95": [
+              82.722,
+              99.1447
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0721,
+            "ci95": [
+              0.0443,
+              0.1
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 9.9469,
+            "ci95": [
+              9.694,
+              10.1997
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 7.6667,
+            "ci95": [
+              4.6109,
+              10.7224
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 5.7667,
+            "ci95": [
+              3.5634,
+              7.9699
+            ]
+          },
+          "unplaced": {
+            "mean": 1.9,
+            "ci95": [
+              1.0267,
+              2.7733
+            ]
+          },
+          "transfers": {
+            "mean": 95.7667,
+            "ci95": [
+              87.0525,
+              104.4809
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0698,
+            "ci95": [
+              0.0432,
+              0.0964
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.8694,
+            "ci95": [
+              10.6008,
+              11.1379
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 8.5333,
+            "ci95": [
+              5.1768,
+              11.8899
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 6.6333,
+            "ci95": [
+              4.09,
+              9.1767
+            ]
+          },
+          "unplaced": {
+            "mean": 1.9,
+            "ci95": [
+              1.0524,
+              2.7476
+            ]
+          },
+          "transfers": {
+            "mean": 91.4333,
+            "ci95": [
+              83.0418,
+              99.8249
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0807,
+            "ci95": [
+              0.0506,
+              0.1108
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.109,
+            "ci95": [
+              9.8367,
+              10.3813
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 8.7333,
+            "ci95": [
+              5.3937,
+              12.073
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 6.7333,
+            "ci95": [
+              4.2578,
+              9.2089
+            ]
+          },
+          "unplaced": {
+            "mean": 2.0,
+            "ci95": [
+              1.1085,
+              2.8915
+            ]
+          },
+          "transfers": {
+            "mean": 96.3,
+            "ci95": [
+              87.6706,
+              104.9294
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0786,
+            "ci95": [
+              0.0504,
+              0.1067
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.9042,
+            "ci95": [
+              10.6407,
+              11.1677
+            ]
+          }
+        }
+      },
+      "delay_1h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 8.4667,
+            "ci95": [
+              5.0631,
+              11.8702
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 6.4667,
+            "ci95": [
+              3.8867,
+              9.0467
+            ]
+          },
+          "unplaced": {
+            "mean": 2.0,
+            "ci95": [
+              1.1387,
+              2.8613
+            ]
+          },
+          "transfers": {
+            "mean": 91.5333,
+            "ci95": [
+              83.2616,
+              99.8051
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0793,
+            "ci95": [
+              0.0502,
+              0.1084
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 9.9762,
+            "ci95": [
+              9.7252,
+              10.2273
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 8.4667,
+            "ci95": [
+              5.3333,
+              11.6
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 6.5333,
+            "ci95": [
+              4.1882,
+              8.8784
+            ]
+          },
+          "unplaced": {
+            "mean": 1.9333,
+            "ci95": [
+              1.1091,
+              2.7576
+            ]
+          },
+          "transfers": {
+            "mean": 96.0,
+            "ci95": [
+              87.5894,
+              104.4106
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0779,
+            "ci95": [
+              0.0509,
+              0.1048
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.775,
+            "ci95": [
+              10.5633,
+              10.9866
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 9.7333,
+            "ci95": [
+              6.2411,
+              13.2255
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 7.7,
+            "ci95": [
+              5.012,
+              10.388
+            ]
+          },
+          "unplaced": {
+            "mean": 2.0333,
+            "ci95": [
+              1.185,
+              2.8816
+            ]
+          },
+          "transfers": {
+            "mean": 93.3333,
+            "ci95": [
+              84.5769,
+              102.0898
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0902,
+            "ci95": [
+              0.0604,
+              0.12
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.2316,
+            "ci95": [
+              9.9406,
+              10.5227
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 9.6333,
+            "ci95": [
+              6.3611,
+              12.9056
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 7.7,
+            "ci95": [
+              5.242,
+              10.158
+            ]
+          },
+          "unplaced": {
+            "mean": 1.9333,
+            "ci95": [
+              1.0724,
+              2.7943
+            ]
+          },
+          "transfers": {
+            "mean": 96.7,
+            "ci95": [
+              88.1127,
+              105.2873
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0889,
+            "ci95": [
+              0.0604,
+              0.1173
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.0459,
+            "ci95": [
+              10.8402,
+              11.2516
+            ]
+          }
+        }
+      },
+      "delay_2h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 9.2333,
+            "ci95": [
+              5.685,
+              12.7817
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 7.2667,
+            "ci95": [
+              4.5383,
+              9.9951
+            ]
+          },
+          "unplaced": {
+            "mean": 1.9667,
+            "ci95": [
+              1.108,
+              2.8253
+            ]
+          },
+          "transfers": {
+            "mean": 93.3667,
+            "ci95": [
+              84.9348,
+              101.7985
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0855,
+            "ci95": [
+              0.0555,
+              0.1156
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.09,
+            "ci95": [
+              9.8373,
+              10.3427
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 9.4667,
+            "ci95": [
+              6.1326,
+              12.8008
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 7.4667,
+            "ci95": [
+              4.935,
+              9.9983
+            ]
+          },
+          "unplaced": {
+            "mean": 2.0,
+            "ci95": [
+              1.149,
+              2.851
+            ]
+          },
+          "transfers": {
+            "mean": 97.4333,
+            "ci95": [
+              88.6696,
+              106.197
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0854,
+            "ci95": [
+              0.0583,
+              0.1125
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.8602,
+            "ci95": [
+              10.5747,
+              11.1457
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 10.8667,
+            "ci95": [
+              7.1009,
+              14.6324
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 8.7667,
+            "ci95": [
+              5.8133,
+              11.7201
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1,
+            "ci95": [
+              1.242,
+              2.958
+            ]
+          },
+          "transfers": {
+            "mean": 95.8667,
+            "ci95": [
+              86.8668,
+              104.8666
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0981,
+            "ci95": [
+              0.0672,
+              0.1289
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.3383,
+            "ci95": [
+              10.0683,
+              10.6084
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 10.6667,
+            "ci95": [
+              7.0755,
+              14.2578
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 8.6333,
+            "ci95": [
+              5.818,
+              11.4486
+            ]
+          },
+          "unplaced": {
+            "mean": 2.0333,
+            "ci95": [
+              1.1903,
+              2.8764
+            ]
+          },
+          "transfers": {
+            "mean": 98.2333,
+            "ci95": [
+              88.9457,
+              107.521
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.0957,
+            "ci95": [
+              0.0665,
+              0.1249
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.1354,
+            "ci95": [
+              10.8636,
+              11.4073
+            ]
+          }
+        }
+      },
+      "delay_4h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 11.3,
+            "ci95": [
+              7.3306,
+              15.2694
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 9.1333,
+            "ci95": [
+              5.9413,
+              12.3253
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1667,
+            "ci95": [
+              1.3524,
+              2.981
+            ]
+          },
+          "transfers": {
+            "mean": 95.9333,
+            "ci95": [
+              86.812,
+              105.0547
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1017,
+            "ci95": [
+              0.0692,
+              0.1342
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.2276,
+            "ci95": [
+              9.9917,
+              10.4636
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 11.3333,
+            "ci95": [
+              7.7979,
+              14.8688
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 9.2,
+            "ci95": [
+              6.4595,
+              11.9405
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1333,
+            "ci95": [
+              1.2683,
+              2.9984
+            ]
+          },
+          "transfers": {
+            "mean": 98.6333,
+            "ci95": [
+              89.4447,
+              107.822
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1029,
+            "ci95": [
+              0.0734,
+              0.1323
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.9554,
+            "ci95": [
+              10.692,
+              11.2187
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 12.8667,
+            "ci95": [
+              8.6183,
+              17.115
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 10.7,
+            "ci95": [
+              7.2829,
+              14.1171
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1667,
+            "ci95": [
+              1.2847,
+              3.0486
+            ]
+          },
+          "transfers": {
+            "mean": 97.4667,
+            "ci95": [
+              88.0108,
+              106.9226
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1147,
+            "ci95": [
+              0.0806,
+              0.1487
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.6688,
+            "ci95": [
+              10.4238,
+              10.9138
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 13.6,
+            "ci95": [
+              9.2868,
+              17.9132
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 11.4333,
+            "ci95": [
+              7.9886,
+              14.8781
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1667,
+            "ci95": [
+              1.2218,
+              3.1115
+            ]
+          },
+          "transfers": {
+            "mean": 101.2,
+            "ci95": [
+              91.0119,
+              111.3881
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1167,
+            "ci95": [
+              0.0842,
+              0.1491
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.5593,
+            "ci95": [
+              11.2413,
+              11.8772
+            ]
+          }
+        }
+      },
+      "delay_8h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 13.5333,
+            "ci95": [
+              9.1028,
+              17.9639
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 11.3,
+            "ci95": [
+              7.7127,
+              14.8873
+            ]
+          },
+          "unplaced": {
+            "mean": 2.2333,
+            "ci95": [
+              1.3384,
+              3.1282
+            ]
+          },
+          "transfers": {
+            "mean": 98.6,
+            "ci95": [
+              88.802,
+              108.398
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1202,
+            "ci95": [
+              0.0867,
+              0.1536
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.4098,
+            "ci95": [
+              10.1734,
+              10.6462
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 14.8667,
+            "ci95": [
+              10.5605,
+              19.1729
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 12.7,
+            "ci95": [
+              9.1924,
+              16.2076
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1667,
+            "ci95": [
+              1.2948,
+              3.0386
+            ]
+          },
+          "transfers": {
+            "mean": 103.0667,
+            "ci95": [
+              92.8918,
+              113.2416
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1289,
+            "ci95": [
+              0.0968,
+              0.161
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.3502,
+            "ci95": [
+              11.133,
+              11.5674
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 17.2667,
+            "ci95": [
+              11.9201,
+              22.6133
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 14.8667,
+            "ci95": [
+              10.3777,
+              19.3556
+            ]
+          },
+          "unplaced": {
+            "mean": 2.4,
+            "ci95": [
+              1.5055,
+              3.2945
+            ]
+          },
+          "transfers": {
+            "mean": 102.7667,
+            "ci95": [
+              92.2879,
+              113.2455
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1475,
+            "ci95": [
+              0.1104,
+              0.1845
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.1821,
+            "ci95": [
+              10.813,
+              11.5512
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 16.8333,
+            "ci95": [
+              12.0961,
+              21.5705
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 14.6667,
+            "ci95": [
+              10.6782,
+              18.6552
+            ]
+          },
+          "unplaced": {
+            "mean": 2.1667,
+            "ci95": [
+              1.3205,
+              3.0129
+            ]
+          },
+          "transfers": {
+            "mean": 104.2333,
+            "ci95": [
+              93.7516,
+              114.7151
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1437,
+            "ci95": [
+              0.1112,
+              0.1761
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.8079,
+            "ci95": [
+              11.5536,
+              12.0622
+            ]
+          }
+        }
+      },
+      "delay_12h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 15.3333,
+            "ci95": [
+              10.7082,
+              19.9585
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 12.9667,
+            "ci95": [
+              9.2699,
+              16.6635
+            ]
+          },
+          "unplaced": {
+            "mean": 2.3667,
+            "ci95": [
+              1.4015,
+              3.3318
+            ]
+          },
+          "transfers": {
+            "mean": 101.5667,
+            "ci95": [
+              91.8952,
+              111.2382
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.134,
+            "ci95": [
+              0.1009,
+              0.167
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.4936,
+            "ci95": [
+              10.2736,
+              10.7136
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 16.8333,
+            "ci95": [
+              12.1855,
+              21.4811
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 14.3333,
+            "ci95": [
+              10.5999,
+              18.0668
+            ]
+          },
+          "unplaced": {
+            "mean": 2.5,
+            "ci95": [
+              1.52,
+              3.48
+            ]
+          },
+          "transfers": {
+            "mean": 105.0,
+            "ci95": [
+              94.8355,
+              115.1645
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1436,
+            "ci95": [
+              0.1119,
+              0.1753
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.584,
+            "ci95": [
+              11.3393,
+              11.8287
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 19.1,
+            "ci95": [
+              14.0224,
+              24.1776
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 16.5333,
+            "ci95": [
+              12.3998,
+              20.6669
+            ]
+          },
+          "unplaced": {
+            "mean": 2.5667,
+            "ci95": [
+              1.5006,
+              3.6327
+            ]
+          },
+          "transfers": {
+            "mean": 106.0333,
+            "ci95": [
+              95.7378,
+              116.3288
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1619,
+            "ci95": [
+              0.128,
+              0.1957
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.259,
+            "ci95": [
+              10.959,
+              11.559
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 19.6333,
+            "ci95": [
+              14.8328,
+              24.4339
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 17.1667,
+            "ci95": [
+              13.2398,
+              21.0935
+            ]
+          },
+          "unplaced": {
+            "mean": 2.4667,
+            "ci95": [
+              1.4513,
+              3.482
+            ]
+          },
+          "transfers": {
+            "mean": 108.5333,
+            "ci95": [
+              98.0419,
+              119.0248
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1655,
+            "ci95": [
+              0.1349,
+              0.1961
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.0842,
+            "ci95": [
+              11.7669,
+              12.4015
+            ]
+          }
+        }
+      },
+      "delay_24h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 21.4333,
+            "ci95": [
+              16.3581,
+              26.5086
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 18.7667,
+            "ci95": [
+              14.5465,
+              22.9868
+            ]
+          },
+          "unplaced": {
+            "mean": 2.6667,
+            "ci95": [
+              1.6796,
+              3.6538
+            ]
+          },
+          "transfers": {
+            "mean": 109.1333,
+            "ci95": [
+              97.8369,
+              120.4298
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1778,
+            "ci95": [
+              0.1456,
+              0.2099
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.9142,
+            "ci95": [
+              10.6594,
+              11.169
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 24.2,
+            "ci95": [
+              19.2581,
+              29.1419
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 21.6333,
+            "ci95": [
+              17.4113,
+              25.8554
+            ]
+          },
+          "unplaced": {
+            "mean": 2.5667,
+            "ci95": [
+              1.6284,
+              3.5049
+            ]
+          },
+          "transfers": {
+            "mean": 112.2,
+            "ci95": [
+              101.0544,
+              123.3456
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.1984,
+            "ci95": [
+              0.1691,
+              0.2277
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.8886,
+            "ci95": [
+              11.601,
+              12.1761
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 28.8667,
+            "ci95": [
+              22.651,
+              35.0823
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 25.8333,
+            "ci95": [
+              20.4751,
+              31.1916
+            ]
+          },
+          "unplaced": {
+            "mean": 3.0333,
+            "ci95": [
+              1.9395,
+              4.1272
+            ]
+          },
+          "transfers": {
+            "mean": 117.6667,
+            "ci95": [
+              105.4643,
+              129.869
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.2249,
+            "ci95": [
+              0.1911,
+              0.2588
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.0293,
+            "ci95": [
+              11.6753,
+              12.3832
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 26.0667,
+            "ci95": [
+              20.0589,
+              32.0744
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 23.0,
+            "ci95": [
+              17.8297,
+              28.1703
+            ]
+          },
+          "unplaced": {
+            "mean": 3.0667,
+            "ci95": [
+              1.9913,
+              4.142
+            ]
+          },
+          "transfers": {
+            "mean": 114.5,
+            "ci95": [
+              102.0602,
+              126.9398
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.2072,
+            "ci95": [
+              0.1742,
+              0.2402
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.4468,
+            "ci95": [
+              12.113,
+              12.7805
+            ]
+          }
+        }
+      }
+    },
+    "surge": {
+      "delay_0h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 107.3667,
+            "ci95": [
+              93.4098,
+              121.3236
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 78.3333,
+            "ci95": [
+              68.187,
+              88.4797
+            ]
+          },
+          "unplaced": {
+            "mean": 29.0333,
+            "ci95": [
+              25.1513,
+              32.9154
+            ]
+          },
+          "transfers": {
+            "mean": 319.1333,
+            "ci95": [
+              297.3387,
+              340.9279
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.327,
+            "ci95": [
+              0.3032,
+              0.3508
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 9.9713,
+            "ci95": [
+              9.8634,
+              10.0792
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 109.1,
+            "ci95": [
+              94.9405,
+              123.2595
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 79.8333,
+            "ci95": [
+              69.4246,
+              90.2421
+            ]
+          },
+          "unplaced": {
+            "mean": 29.2667,
+            "ci95": [
+              25.4322,
+              33.1012
+            ]
+          },
+          "transfers": {
+            "mean": 329.6333,
+            "ci95": [
+              307.0701,
+              352.1966
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3219,
+            "ci95": [
+              0.2985,
+              0.3453
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.8498,
+            "ci95": [
+              10.6963,
+              11.0033
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 110.1667,
+            "ci95": [
+              96.447,
+              123.8864
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 81.2667,
+            "ci95": [
+              71.373,
+              91.1604
+            ]
+          },
+          "unplaced": {
+            "mean": 28.9,
+            "ci95": [
+              24.9886,
+              32.8114
+            ]
+          },
+          "transfers": {
+            "mean": 322.7,
+            "ci95": [
+              301.8583,
+              343.5417
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3326,
+            "ci95": [
+              0.3089,
+              0.3563
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.2008,
+            "ci95": [
+              10.0437,
+              10.358
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 110.3333,
+            "ci95": [
+              96.4205,
+              124.2462
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 81.4333,
+            "ci95": [
+              71.2981,
+              91.5685
+            ]
+          },
+          "unplaced": {
+            "mean": 28.9,
+            "ci95": [
+              25.0398,
+              32.7602
+            ]
+          },
+          "transfers": {
+            "mean": 330.6667,
+            "ci95": [
+              308.9399,
+              352.3934
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.325,
+            "ci95": [
+              0.3018,
+              0.3483
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.9989,
+            "ci95": [
+              10.8299,
+              11.1679
+            ]
+          }
+        }
+      },
+      "delay_1h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 113.5333,
+            "ci95": [
+              99.4153,
+              127.6514
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 84.1333,
+            "ci95": [
+              73.8412,
+              94.4255
+            ]
+          },
+          "unplaced": {
+            "mean": 29.4,
+            "ci95": [
+              25.4569,
+              33.3431
+            ]
+          },
+          "transfers": {
+            "mean": 325.0333,
+            "ci95": [
+              302.8279,
+              347.2387
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3405,
+            "ci95": [
+              0.3184,
+              0.3627
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.0826,
+            "ci95": [
+              9.9622,
+              10.2031
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 113.9,
+            "ci95": [
+              99.4095,
+              128.3905
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 84.2667,
+            "ci95": [
+              73.535,
+              94.9983
+            ]
+          },
+          "unplaced": {
+            "mean": 29.6333,
+            "ci95": [
+              25.7627,
+              33.504
+            ]
+          },
+          "transfers": {
+            "mean": 332.8333,
+            "ci95": [
+              310.3366,
+              355.3301
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3331,
+            "ci95": [
+              0.3102,
+              0.3561
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.8348,
+            "ci95": [
+              10.6726,
+              10.9969
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 121.4667,
+            "ci95": [
+              107.1224,
+              135.8109
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 92.1667,
+            "ci95": [
+              81.7117,
+              102.6216
+            ]
+          },
+          "unplaced": {
+            "mean": 29.3,
+            "ci95": [
+              25.2885,
+              33.3115
+            ]
+          },
+          "transfers": {
+            "mean": 333.5667,
+            "ci95": [
+              311.1563,
+              355.977
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.356,
+            "ci95": [
+              0.335,
+              0.377
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.6629,
+            "ci95": [
+              10.5072,
+              10.8185
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 121.1667,
+            "ci95": [
+              106.8266,
+              135.5067
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 91.6,
+            "ci95": [
+              80.9661,
+              102.2339
+            ]
+          },
+          "unplaced": {
+            "mean": 29.5667,
+            "ci95": [
+              25.7141,
+              33.4193
+            ]
+          },
+          "transfers": {
+            "mean": 337.4667,
+            "ci95": [
+              315.708,
+              359.2254
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.351,
+            "ci95": [
+              0.3284,
+              0.3737
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.4211,
+            "ci95": [
+              11.2076,
+              11.6347
+            ]
+          }
+        }
+      },
+      "delay_2h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 121.0333,
+            "ci95": [
+              105.5336,
+              136.533
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 91.0667,
+            "ci95": [
+              79.4225,
+              102.7108
+            ]
+          },
+          "unplaced": {
+            "mean": 29.9667,
+            "ci95": [
+              26.0091,
+              33.9242
+            ]
+          },
+          "transfers": {
+            "mean": 330.6,
+            "ci95": [
+              306.6673,
+              354.5327
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3562,
+            "ci95": [
+              0.3329,
+              0.3795
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.2943,
+            "ci95": [
+              10.1648,
+              10.4237
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 121.1333,
+            "ci95": [
+              105.7161,
+              136.5506
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 91.1333,
+            "ci95": [
+              79.5136,
+              102.7531
+            ]
+          },
+          "unplaced": {
+            "mean": 30.0,
+            "ci95": [
+              26.1174,
+              33.8826
+            ]
+          },
+          "transfers": {
+            "mean": 338.8,
+            "ci95": [
+              314.3432,
+              363.2568
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.348,
+            "ci95": [
+              0.3255,
+              0.3705
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.1274,
+            "ci95": [
+              10.9833,
+              11.2716
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 130.9667,
+            "ci95": [
+              115.1397,
+              146.7937
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 100.8667,
+            "ci95": [
+              88.7149,
+              113.0184
+            ]
+          },
+          "unplaced": {
+            "mean": 30.1,
+            "ci95": [
+              26.2731,
+              33.9269
+            ]
+          },
+          "transfers": {
+            "mean": 342.6333,
+            "ci95": [
+              318.153,
+              367.1136
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3732,
+            "ci95": [
+              0.3515,
+              0.3949
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.0203,
+            "ci95": [
+              10.8356,
+              11.205
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 129.9667,
+            "ci95": [
+              114.8564,
+              145.0769
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 100.1333,
+            "ci95": [
+              88.8369,
+              111.4298
+            ]
+          },
+          "unplaced": {
+            "mean": 29.8333,
+            "ci95": [
+              25.844,
+              33.8227
+            ]
+          },
+          "transfers": {
+            "mean": 349.1333,
+            "ci95": [
+              325.6837,
+              372.583
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3647,
+            "ci95": [
+              0.3431,
+              0.3862
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.8132,
+            "ci95": [
+              11.5803,
+              12.0462
+            ]
+          }
+        }
+      },
+      "delay_4h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 131.9,
+            "ci95": [
+              115.8022,
+              147.9978
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 101.4333,
+            "ci95": [
+              89.2305,
+              113.6362
+            ]
+          },
+          "unplaced": {
+            "mean": 30.4667,
+            "ci95": [
+              26.4381,
+              34.4953
+            ]
+          },
+          "transfers": {
+            "mean": 343.0,
+            "ci95": [
+              318.9096,
+              367.0904
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3752,
+            "ci95": [
+              0.3522,
+              0.3981
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 10.5592,
+            "ci95": [
+              10.4087,
+              10.7098
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 134.7,
+            "ci95": [
+              118.3001,
+              151.0999
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 104.1333,
+            "ci95": [
+              91.6125,
+              116.6541
+            ]
+          },
+          "unplaced": {
+            "mean": 30.5667,
+            "ci95": [
+              26.5568,
+              34.5765
+            ]
+          },
+          "transfers": {
+            "mean": 354.1333,
+            "ci95": [
+              329.3146,
+              378.9521
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3711,
+            "ci95": [
+              0.3492,
+              0.393
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.4348,
+            "ci95": [
+              11.2762,
+              11.5935
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 144.8,
+            "ci95": [
+              128.1268,
+              161.4732
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 114.4667,
+            "ci95": [
+              101.6303,
+              127.303
+            ]
+          },
+          "unplaced": {
+            "mean": 30.3333,
+            "ci95": [
+              26.3482,
+              34.3185
+            ]
+          },
+          "transfers": {
+            "mean": 358.9,
+            "ci95": [
+              333.4944,
+              384.3056
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.395,
+            "ci95": [
+              0.3745,
+              0.4155
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.704,
+            "ci95": [
+              11.4609,
+              11.9471
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 146.3,
+            "ci95": [
+              129.2835,
+              163.3165
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 116.0667,
+            "ci95": [
+              102.7219,
+              129.4114
+            ]
+          },
+          "unplaced": {
+            "mean": 30.2333,
+            "ci95": [
+              26.4003,
+              34.0664
+            ]
+          },
+          "transfers": {
+            "mean": 366.7667,
+            "ci95": [
+              341.0746,
+              392.4587
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.3903,
+            "ci95": [
+              0.3691,
+              0.4115
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.7167,
+            "ci95": [
+              12.526,
+              12.9073
+            ]
+          }
+        }
+      },
+      "delay_8h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 147.7667,
+            "ci95": [
+              131.466,
+              164.0674
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 116.4667,
+            "ci95": [
+              104.0351,
+              128.8983
+            ]
+          },
+          "unplaced": {
+            "mean": 31.3,
+            "ci95": [
+              27.2252,
+              35.3748
+            ]
+          },
+          "transfers": {
+            "mean": 359.7333,
+            "ci95": [
+              334.8213,
+              384.6453
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4031,
+            "ci95": [
+              0.3829,
+              0.4233
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.0552,
+            "ci95": [
+              10.902,
+              11.2084
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 152.4333,
+            "ci95": [
+              134.9576,
+              169.909
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 120.7,
+            "ci95": [
+              107.0238,
+              134.3762
+            ]
+          },
+          "unplaced": {
+            "mean": 31.7333,
+            "ci95": [
+              27.7431,
+              35.7236
+            ]
+          },
+          "transfers": {
+            "mean": 372.1,
+            "ci95": [
+              344.8708,
+              399.3292
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4014,
+            "ci95": [
+              0.3815,
+              0.4213
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.784,
+            "ci95": [
+              11.6076,
+              11.9604
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 167.1,
+            "ci95": [
+              149.676,
+              184.524
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 135.6333,
+            "ci95": [
+              121.8855,
+              149.3811
+            ]
+          },
+          "unplaced": {
+            "mean": 31.4667,
+            "ci95": [
+              27.6209,
+              35.3124
+            ]
+          },
+          "transfers": {
+            "mean": 383.1,
+            "ci95": [
+              357.3231,
+              408.8769
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4289,
+            "ci95": [
+              0.4091,
+              0.4487
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.6949,
+            "ci95": [
+              12.4354,
+              12.9545
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 167.4,
+            "ci95": [
+              150.351,
+              184.449
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 135.5333,
+            "ci95": [
+              122.2294,
+              148.8372
+            ]
+          },
+          "unplaced": {
+            "mean": 31.8667,
+            "ci95": [
+              27.938,
+              35.7954
+            ]
+          },
+          "transfers": {
+            "mean": 384.4333,
+            "ci95": [
+              358.4883,
+              410.3783
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4286,
+            "ci95": [
+              0.4108,
+              0.4465
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 13.5552,
+            "ci95": [
+              13.2998,
+              13.8106
+            ]
+          }
+        }
+      },
+      "delay_12h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 159.5667,
+            "ci95": [
+              141.5566,
+              177.5767
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 127.2667,
+            "ci95": [
+              113.0921,
+              141.4413
+            ]
+          },
+          "unplaced": {
+            "mean": 32.3,
+            "ci95": [
+              28.2742,
+              36.3258
+            ]
+          },
+          "transfers": {
+            "mean": 370.6,
+            "ci95": [
+              342.8018,
+              398.3982
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4221,
+            "ci95": [
+              0.4026,
+              0.4417
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.2977,
+            "ci95": [
+              11.1069,
+              11.4886
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 165.0333,
+            "ci95": [
+              146.9251,
+              183.1416
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 132.8,
+            "ci95": [
+              118.5015,
+              147.0985
+            ]
+          },
+          "unplaced": {
+            "mean": 32.2333,
+            "ci95": [
+              28.1895,
+              36.2772
+            ]
+          },
+          "transfers": {
+            "mean": 382.8,
+            "ci95": [
+              354.9813,
+              410.6187
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4231,
+            "ci95": [
+              0.4032,
+              0.4429
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.1146,
+            "ci95": [
+              11.933,
+              12.2962
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 182.4,
+            "ci95": [
+              164.6829,
+              200.1171
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 149.3667,
+            "ci95": [
+              135.4709,
+              163.2624
+            ]
+          },
+          "unplaced": {
+            "mean": 33.0333,
+            "ci95": [
+              28.9744,
+              37.0922
+            ]
+          },
+          "transfers": {
+            "mean": 396.1,
+            "ci95": [
+              369.8354,
+              422.3646
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.454,
+            "ci95": [
+              0.4374,
+              0.4706
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 13.1859,
+            "ci95": [
+              12.9567,
+              13.415
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 178.5667,
+            "ci95": [
+              160.8326,
+              196.3007
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 145.9667,
+            "ci95": [
+              131.8935,
+              160.0398
+            ]
+          },
+          "unplaced": {
+            "mean": 32.6,
+            "ci95": [
+              28.553,
+              36.647
+            ]
+          },
+          "transfers": {
+            "mean": 395.0333,
+            "ci95": [
+              368.7922,
+              421.2744
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4452,
+            "ci95": [
+              0.4277,
+              0.4626
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 14.1066,
+            "ci95": [
+              13.7793,
+              14.4339
+            ]
+          }
+        }
+      },
+      "delay_24h": {
+        "soft_reserve": {
+          "over_capacity_arrivals": {
+            "mean": 181.0,
+            "ci95": [
+              162.5491,
+              199.4509
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 147.0667,
+            "ci95": [
+              132.48,
+              161.6533
+            ]
+          },
+          "unplaced": {
+            "mean": 33.9333,
+            "ci95": [
+              29.756,
+              38.1107
+            ]
+          },
+          "transfers": {
+            "mean": 395.1,
+            "ci95": [
+              367.7731,
+              422.4269
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4508,
+            "ci95": [
+              0.4338,
+              0.4677
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 11.6993,
+            "ci95": [
+              11.5368,
+              11.8618
+            ]
+          }
+        },
+        "soft_topk": {
+          "over_capacity_arrivals": {
+            "mean": 181.6667,
+            "ci95": [
+              164.0311,
+              199.3022
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 148.3667,
+            "ci95": [
+              134.5174,
+              162.2159
+            ]
+          },
+          "unplaced": {
+            "mean": 33.3,
+            "ci95": [
+              29.2819,
+              37.3181
+            ]
+          },
+          "transfers": {
+            "mean": 397.4,
+            "ci95": [
+              370.5762,
+              424.2238
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.451,
+            "ci95": [
+              0.4355,
+              0.4665
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 12.3504,
+            "ci95": [
+              12.1794,
+              12.5214
+            ]
+          }
+        },
+        "top1": {
+          "over_capacity_arrivals": {
+            "mean": 215.3333,
+            "ci95": [
+              195.4006,
+              235.266
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 180.5333,
+            "ci95": [
+              164.5141,
+              196.5526
+            ]
+          },
+          "unplaced": {
+            "mean": 34.8,
+            "ci95": [
+              30.5582,
+              39.0418
+            ]
+          },
+          "transfers": {
+            "mean": 432.2667,
+            "ci95": [
+              404.0872,
+              460.4461
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4916,
+            "ci95": [
+              0.4759,
+              0.5072
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 14.727,
+            "ci95": [
+              14.373,
+              15.0809
+            ]
+          }
+        },
+        "topk_prop": {
+          "over_capacity_arrivals": {
+            "mean": 207.6333,
+            "ci95": [
+              187.8699,
+              227.3968
+            ]
+          },
+          "repeat_transfers": {
+            "mean": 173.2667,
+            "ci95": [
+              157.1252,
+              189.4082
+            ]
+          },
+          "unplaced": {
+            "mean": 34.3667,
+            "ci95": [
+              30.4225,
+              38.3108
+            ]
+          },
+          "transfers": {
+            "mean": 425.9667,
+            "ci95": [
+              397.8053,
+              454.128
+            ]
+          },
+          "over_capacity_rate": {
+            "mean": 0.4806,
+            "ci95": [
+              0.4642,
+              0.4969
+            ]
+          },
+          "mean_km_per_placed_transfer": {
+            "mean": 15.2347,
+            "ci95": [
+              14.9459,
+              15.5235
+            ]
+          }
+        }
+      }
+    }
+  },
+  "paired_vs_top1": {
+    "normal": {
+      "delay_0h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.9667,
+            "ci95": [
+              -1.8506,
+              -0.0827
+            ]
+          },
+          "relative_reduction": 0.1133
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 0.2,
+            "ci95": [
+              -0.3266,
+              0.7266
+            ]
+          },
+          "relative_reduction": -0.0234
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.8667,
+            "ci95": [
+              -1.7957,
+              0.0624
+            ]
+          },
+          "relative_reduction": 0.1016
+        }
+      },
+      "delay_1h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.2667,
+            "ci95": [
+              -2.0909,
+              -0.4424
+            ]
+          },
+          "relative_reduction": 0.1301
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.1,
+            "ci95": [
+              -0.842,
+              0.642
+            ]
+          },
+          "relative_reduction": 0.0103
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.2667,
+            "ci95": [
+              -2.2915,
+              -0.2418
+            ]
+          },
+          "relative_reduction": 0.1301
+        }
+      },
+      "delay_2h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.6333,
+            "ci95": [
+              -2.6344,
+              -0.6322
+            ]
+          },
+          "relative_reduction": 0.1503
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.2,
+            "ci95": [
+              -0.9364,
+              0.5364
+            ]
+          },
+          "relative_reduction": 0.0184
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.4,
+            "ci95": [
+              -2.5064,
+              -0.2936
+            ]
+          },
+          "relative_reduction": 0.1288
+        }
+      },
+      "delay_4h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.5667,
+            "ci95": [
+              -2.4365,
+              -0.6968
+            ]
+          },
+          "relative_reduction": 0.1218
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 0.7333,
+            "ci95": [
+              -0.3823,
+              1.849
+            ]
+          },
+          "relative_reduction": -0.057
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.5333,
+            "ci95": [
+              -2.8209,
+              -0.2457
+            ]
+          },
+          "relative_reduction": 0.1192
+        }
+      },
+      "delay_8h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -3.7333,
+            "ci95": [
+              -5.1768,
+              -2.2899
+            ]
+          },
+          "relative_reduction": 0.2162
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.4333,
+            "ci95": [
+              -2.2717,
+              1.405
+            ]
+          },
+          "relative_reduction": 0.0251
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -2.4,
+            "ci95": [
+              -4.4772,
+              -0.3228
+            ]
+          },
+          "relative_reduction": 0.139
+        }
+      },
+      "delay_12h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -3.7667,
+            "ci95": [
+              -5.2693,
+              -2.264
+            ]
+          },
+          "relative_reduction": 0.1972
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 0.5333,
+            "ci95": [
+              -0.8211,
+              1.8878
+            ]
+          },
+          "relative_reduction": -0.0279
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -2.2667,
+            "ci95": [
+              -3.9104,
+              -0.623
+            ]
+          },
+          "relative_reduction": 0.1187
+        }
+      },
+      "delay_24h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -7.4333,
+            "ci95": [
+              -9.5256,
+              -5.3411
+            ]
+          },
+          "relative_reduction": 0.2575
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -2.8,
+            "ci95": [
+              -5.1199,
+              -0.4801
+            ]
+          },
+          "relative_reduction": 0.097
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -4.6667,
+            "ci95": [
+              -6.9577,
+              -2.3757
+            ]
+          },
+          "relative_reduction": 0.1617
+        }
+      }
+    },
+    "surge": {
+      "delay_0h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -2.8,
+            "ci95": [
+              -4.4583,
+              -1.1417
+            ]
+          },
+          "relative_reduction": 0.0254
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 0.1667,
+            "ci95": [
+              -1.8752,
+              2.2085
+            ]
+          },
+          "relative_reduction": -0.0015
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.0667,
+            "ci95": [
+              -2.8196,
+              0.6862
+            ]
+          },
+          "relative_reduction": 0.0097
+        }
+      },
+      "delay_1h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -7.9333,
+            "ci95": [
+              -10.3106,
+              -5.5561
+            ]
+          },
+          "relative_reduction": 0.0653
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -0.3,
+            "ci95": [
+              -2.6684,
+              2.0684
+            ]
+          },
+          "relative_reduction": 0.0025
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -7.5667,
+            "ci95": [
+              -10.0328,
+              -5.1005
+            ]
+          },
+          "relative_reduction": 0.0623
+        }
+      },
+      "delay_2h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -9.9333,
+            "ci95": [
+              -12.2062,
+              -7.6605
+            ]
+          },
+          "relative_reduction": 0.0758
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -1.0,
+            "ci95": [
+              -3.8286,
+              1.8286
+            ]
+          },
+          "relative_reduction": 0.0076
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -9.8333,
+            "ci95": [
+              -12.7933,
+              -6.8734
+            ]
+          },
+          "relative_reduction": 0.0751
+        }
+      },
+      "delay_4h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -12.9,
+            "ci95": [
+              -17.1698,
+              -8.6302
+            ]
+          },
+          "relative_reduction": 0.0891
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 1.5,
+            "ci95": [
+              -2.5548,
+              5.5548
+            ]
+          },
+          "relative_reduction": -0.0104
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -10.1,
+            "ci95": [
+              -14.104,
+              -6.096
+            ]
+          },
+          "relative_reduction": 0.0698
+        }
+      },
+      "delay_8h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -19.3333,
+            "ci95": [
+              -23.1936,
+              -15.4731
+            ]
+          },
+          "relative_reduction": 0.1157
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": 0.3,
+            "ci95": [
+              -4.0035,
+              4.6035
+            ]
+          },
+          "relative_reduction": -0.0018
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -14.6667,
+            "ci95": [
+              -18.4785,
+              -10.8548
+            ]
+          },
+          "relative_reduction": 0.0878
+        }
+      },
+      "delay_12h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -22.8333,
+            "ci95": [
+              -26.4924,
+              -19.1742
+            ]
+          },
+          "relative_reduction": 0.1252
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -3.8333,
+            "ci95": [
+              -8.3275,
+              0.6609
+            ]
+          },
+          "relative_reduction": 0.021
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -17.3667,
+            "ci95": [
+              -21.776,
+              -12.9574
+            ]
+          },
+          "relative_reduction": 0.0952
+        }
+      },
+      "delay_24h": {
+        "soft_reserve": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -34.3333,
+            "ci95": [
+              -40.0738,
+              -28.5929
+            ]
+          },
+          "relative_reduction": 0.1594
+        },
+        "topk_prop": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -7.7,
+            "ci95": [
+              -13.9803,
+              -1.4197
+            ]
+          },
+          "relative_reduction": 0.0358
+        },
+        "soft_topk": {
+          "over_capacity_arrivals_diff_vs_top1": {
+            "mean": -33.6667,
+            "ci95": [
+              -40.4278,
+              -26.9055
+            ]
+          },
+          "relative_reduction": 0.1563
+        }
+      }
+    }
+  }
+}

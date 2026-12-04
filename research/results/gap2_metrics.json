@@ -1,0 +1,856 @@
+{
+  "description": "Calibrated shortage alerts (synthetic data, simulation finding).",
+  "settings": {
+    "window_days": 60,
+    "aci_gamma": 0.01,
+    "target_coverage": 0.9,
+    "fixed_rule": {
+      "general": 0.1,
+      "icu": 0.15
+    }
+  },
+  "lgbm_tobit": {
+    "combine": "product",
+    "val": {
+      "within_1d": {
+        "brier_conformal": 0.0306,
+        "brier_climatology": 0.0501,
+        "tau": 0.3,
+        "conformal_alert": {
+          "precision": 0.5441,
+          "recall": 0.8043,
+          "F1": 0.6491,
+          "alerts": 68,
+          "events": 46,
+          "false_alarms": 31,
+          "missed": 9,
+          "false_alarm_rate": 0.0376
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.5455,
+          "recall": 0.2609,
+          "F1": 0.3529,
+          "alerts": 22,
+          "events": 46,
+          "false_alarms": 10,
+          "missed": 34,
+          "false_alarm_rate": 0.0121
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4074,
+          "recall": 0.9565,
+          "F1": 0.5714,
+          "alerts": 108,
+          "events": 46,
+          "false_alarms": 64,
+          "missed": 2,
+          "false_alarm_rate": 0.0777
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0076,
+            "observed_rate": 0.004,
+            "n": 757.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1697,
+            "observed_rate": 0.1333,
+            "n": 45.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3977,
+            "observed_rate": 0.5435,
+            "n": 46.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5808,
+            "observed_rate": 0.5882,
+            "n": 17.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.768,
+            "observed_rate": 0.4,
+            "n": 5.0
+          }
+        ]
+      },
+      "within_3d": {
+        "brier_conformal": 0.057,
+        "brier_climatology": 0.0816,
+        "tau": 0.4,
+        "conformal_alert": {
+          "precision": 0.5568,
+          "recall": 0.6282,
+          "F1": 0.5904,
+          "alerts": 88,
+          "events": 78,
+          "false_alarms": 39,
+          "missed": 29,
+          "false_alarm_rate": 0.0492
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.5867,
+          "recall": 0.5641,
+          "F1": 0.5752,
+          "alerts": 75,
+          "events": 78,
+          "false_alarms": 31,
+          "missed": 34,
+          "false_alarm_rate": 0.0391
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4907,
+          "recall": 0.6795,
+          "F1": 0.5699,
+          "alerts": 108,
+          "events": 78,
+          "false_alarms": 55,
+          "missed": 25,
+          "false_alarm_rate": 0.0694
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0115,
+            "observed_rate": 0.0136,
+            "n": 664.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1772,
+            "observed_rate": 0.1744,
+            "n": 86.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3759,
+            "observed_rate": 0.2222,
+            "n": 45.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.6071,
+            "observed_rate": 0.5,
+            "n": 38.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.7857,
+            "observed_rate": 0.7188,
+            "n": 32.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.9387,
+            "observed_rate": 0.4,
+            "n": 5.0
+          }
+        ]
+      },
+      "within_7d": {
+        "brier_conformal": 0.0999,
+        "brier_climatology": 0.1358,
+        "tau": 0.4,
+        "conformal_alert": {
+          "precision": 0.5494,
+          "recall": 0.6312,
+          "F1": 0.5875,
+          "alerts": 162,
+          "events": 141,
+          "false_alarms": 73,
+          "missed": 52,
+          "false_alarm_rate": 0.1001
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.6,
+          "recall": 0.5532,
+          "F1": 0.5756,
+          "alerts": 130,
+          "events": 141,
+          "false_alarms": 52,
+          "missed": 63,
+          "false_alarm_rate": 0.0713
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.5926,
+          "recall": 0.4539,
+          "F1": 0.5141,
+          "alerts": 108,
+          "events": 141,
+          "false_alarms": 44,
+          "missed": 77,
+          "false_alarm_rate": 0.0604
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0142,
+            "observed_rate": 0.045,
+            "n": 533.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1872,
+            "observed_rate": 0.1288,
+            "n": 132.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3929,
+            "observed_rate": 0.2933,
+            "n": 75.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5908,
+            "observed_rate": 0.4902,
+            "n": 51.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.807,
+            "observed_rate": 0.6491,
+            "n": 57.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.94,
+            "observed_rate": 0.7273,
+            "n": 22.0
+          }
+        ]
+      }
+    },
+    "test": {
+      "within_1d": {
+        "brier_conformal": 0.0847,
+        "brier_climatology": 0.1233,
+        "tau": 0.3,
+        "conformal_alert": {
+          "precision": 0.4824,
+          "recall": 0.6777,
+          "F1": 0.5636,
+          "alerts": 170,
+          "events": 121,
+          "false_alarms": 88,
+          "missed": 39,
+          "false_alarm_rate": 0.1224
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.5745,
+          "recall": 0.4463,
+          "F1": 0.5023,
+          "alerts": 94,
+          "events": 121,
+          "false_alarms": 40,
+          "missed": 67,
+          "false_alarm_rate": 0.0556
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4534,
+          "recall": 0.9256,
+          "F1": 0.6087,
+          "alerts": 247,
+          "events": 121,
+          "false_alarms": 135,
+          "missed": 9,
+          "false_alarm_rate": 0.1878
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0108,
+            "observed_rate": 0.0141,
+            "n": 568.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.2035,
+            "observed_rate": 0.3039,
+            "n": 102.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3964,
+            "observed_rate": 0.3684,
+            "n": 76.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5792,
+            "observed_rate": 0.5263,
+            "n": 57.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.7764,
+            "observed_rate": 0.6667,
+            "n": 36.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.9,
+            "observed_rate": 0.0,
+            "n": 1.0
+          }
+        ]
+      },
+      "within_3d": {
+        "brier_conformal": 0.1226,
+        "brier_climatology": 0.1795,
+        "tau": 0.4,
+        "conformal_alert": {
+          "precision": 0.5833,
+          "recall": 0.7817,
+          "F1": 0.6681,
+          "alerts": 264,
+          "events": 197,
+          "false_alarms": 110,
+          "missed": 43,
+          "false_alarm_rate": 0.1711
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.6133,
+          "recall": 0.7005,
+          "F1": 0.654,
+          "alerts": 225,
+          "events": 197,
+          "false_alarms": 87,
+          "missed": 59,
+          "false_alarm_rate": 0.1353
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.6194,
+          "recall": 0.7766,
+          "F1": 0.6892,
+          "alerts": 247,
+          "events": 197,
+          "false_alarms": 94,
+          "missed": 44,
+          "false_alarm_rate": 0.1462
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0245,
+            "observed_rate": 0.0374,
+            "n": 428.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1824,
+            "observed_rate": 0.1391,
+            "n": 115.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.4097,
+            "observed_rate": 0.375,
+            "n": 72.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5927,
+            "observed_rate": 0.5128,
+            "n": 78.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.8006,
+            "observed_rate": 0.66,
+            "n": 100.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.9461,
+            "observed_rate": 0.6809,
+            "n": 47.0
+          }
+        ]
+      },
+      "within_7d": {
+        "brier_conformal": 0.166,
+        "brier_climatology": 0.2282,
+        "tau": 0.4,
+        "conformal_alert": {
+          "precision": 0.6099,
+          "recall": 0.8345,
+          "F1": 0.7047,
+          "alerts": 405,
+          "events": 296,
+          "false_alarms": 158,
+          "missed": 49,
+          "false_alarm_rate": 0.2904
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.6461,
+          "recall": 0.777,
+          "F1": 0.7055,
+          "alerts": 356,
+          "events": 296,
+          "false_alarms": 126,
+          "missed": 66,
+          "false_alarm_rate": 0.2316
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.7409,
+          "recall": 0.6182,
+          "F1": 0.674,
+          "alerts": 247,
+          "events": 296,
+          "false_alarms": 64,
+          "missed": 113,
+          "false_alarm_rate": 0.1176
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.039,
+            "observed_rate": 0.0661,
+            "n": 242.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1997,
+            "observed_rate": 0.1704,
+            "n": 135.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.392,
+            "observed_rate": 0.2523,
+            "n": 107.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5922,
+            "observed_rate": 0.3721,
+            "n": 86.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.8192,
+            "observed_rate": 0.6491,
+            "n": 114.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.9637,
+            "observed_rate": 0.7949,
+            "n": 156.0
+          }
+        ]
+      }
+    },
+    "interval_coverage_test": {
+      "aci": {
+        "coverage": 0.9063,
+        "mean_width": 7.5723,
+        "coverage_capped_days": 0.8301
+      },
+      "static": {
+        "coverage": 0.8681,
+        "mean_width": 6.6552,
+        "coverage_capped_days": 0.7332
+      },
+      "target": 0.9
+    }
+  },
+  "lgbm_occ": {
+    "combine": "product",
+    "val": {
+      "within_1d": {
+        "brier_conformal": 0.0386,
+        "brier_climatology": 0.0501,
+        "tau": 0.1,
+        "conformal_alert": {
+          "precision": 0.494,
+          "recall": 0.8913,
+          "F1": 0.6357,
+          "alerts": 83,
+          "events": 46,
+          "false_alarms": 42,
+          "missed": 5,
+          "false_alarm_rate": 0.051
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "F1": 0.0,
+          "alerts": 0,
+          "events": 46,
+          "false_alarms": 0,
+          "missed": 46,
+          "false_alarm_rate": 0.0
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4074,
+          "recall": 0.9565,
+          "F1": 0.5714,
+          "alerts": 108,
+          "events": 46,
+          "false_alarms": 64,
+          "missed": 2,
+          "false_alarm_rate": 0.0777
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0093,
+            "observed_rate": 0.0064,
+            "n": 787.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1664,
+            "observed_rate": 0.494,
+            "n": 83.0
+          }
+        ]
+      },
+      "within_3d": {
+        "brier_conformal": 0.0543,
+        "brier_climatology": 0.0816,
+        "tau": 0.3,
+        "conformal_alert": {
+          "precision": 0.6184,
+          "recall": 0.6026,
+          "F1": 0.6104,
+          "alerts": 76,
+          "events": 78,
+          "false_alarms": 29,
+          "missed": 31,
+          "false_alarm_rate": 0.0366
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.8,
+          "recall": 0.2051,
+          "F1": 0.3265,
+          "alerts": 20,
+          "events": 78,
+          "false_alarms": 4,
+          "missed": 62,
+          "false_alarm_rate": 0.0051
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4907,
+          "recall": 0.6795,
+          "F1": 0.5699,
+          "alerts": 108,
+          "events": 78,
+          "false_alarms": 55,
+          "missed": 25,
+          "false_alarm_rate": 0.0694
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0143,
+            "observed_rate": 0.0193,
+            "n": 672.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1767,
+            "observed_rate": 0.1475,
+            "n": 122.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3824,
+            "observed_rate": 0.5536,
+            "n": 56.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5406,
+            "observed_rate": 0.8,
+            "n": 20.0
+          }
+        ]
+      },
+      "within_7d": {
+        "brier_conformal": 0.0919,
+        "brier_climatology": 0.1358,
+        "tau": 0.35,
+        "conformal_alert": {
+          "precision": 0.5986,
+          "recall": 0.6241,
+          "F1": 0.6111,
+          "alerts": 147,
+          "events": 141,
+          "false_alarms": 59,
+          "missed": 53,
+          "false_alarm_rate": 0.0809
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.7821,
+          "recall": 0.4326,
+          "F1": 0.5571,
+          "alerts": 78,
+          "events": 141,
+          "false_alarms": 17,
+          "missed": 80,
+          "false_alarm_rate": 0.0233
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.5926,
+          "recall": 0.4539,
+          "F1": 0.5141,
+          "alerts": 108,
+          "events": 141,
+          "false_alarms": 44,
+          "missed": 77,
+          "false_alarm_rate": 0.0604
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.014,
+            "observed_rate": 0.0468,
+            "n": 534.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.2008,
+            "observed_rate": 0.1446,
+            "n": 166.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3931,
+            "observed_rate": 0.337,
+            "n": 92.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5989,
+            "observed_rate": 0.7451,
+            "n": 51.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.7723,
+            "observed_rate": 0.8519,
+            "n": 27.0
+          }
+        ]
+      }
+    },
+    "test": {
+      "within_1d": {
+        "brier_conformal": 0.0958,
+        "brier_climatology": 0.1233,
+        "tau": 0.1,
+        "conformal_alert": {
+          "precision": 0.4029,
+          "recall": 0.9256,
+          "F1": 0.5614,
+          "alerts": 278,
+          "events": 121,
+          "false_alarms": 166,
+          "missed": 9,
+          "false_alarm_rate": 0.2309
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "F1": 0.0,
+          "alerts": 0,
+          "events": 121,
+          "false_alarms": 0,
+          "missed": 121,
+          "false_alarm_rate": 0.0
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.4534,
+          "recall": 0.9256,
+          "F1": 0.6087,
+          "alerts": 247,
+          "events": 121,
+          "false_alarms": 135,
+          "missed": 9,
+          "false_alarm_rate": 0.1878
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0155,
+            "observed_rate": 0.016,
+            "n": 562.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.2006,
+            "observed_rate": 0.3575,
+            "n": 221.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3437,
+            "observed_rate": 0.5789,
+            "n": 57.0
+          }
+        ]
+      },
+      "within_3d": {
+        "brier_conformal": 0.1202,
+        "brier_climatology": 0.1795,
+        "tau": 0.3,
+        "conformal_alert": {
+          "precision": 0.5578,
+          "recall": 0.8325,
+          "F1": 0.668,
+          "alerts": 294,
+          "events": 197,
+          "false_alarms": 130,
+          "missed": 33,
+          "false_alarm_rate": 0.2022
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.6133,
+          "recall": 0.5635,
+          "F1": 0.5873,
+          "alerts": 181,
+          "events": 197,
+          "false_alarms": 70,
+          "missed": 86,
+          "false_alarm_rate": 0.1089
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.6194,
+          "recall": 0.7766,
+          "F1": 0.6892,
+          "alerts": 247,
+          "events": 197,
+          "false_alarms": 94,
+          "missed": 44,
+          "false_alarm_rate": 0.1462
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0235,
+            "observed_rate": 0.0355,
+            "n": 394.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.1938,
+            "observed_rate": 0.125,
+            "n": 152.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.4016,
+            "observed_rate": 0.469,
+            "n": 113.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5998,
+            "observed_rate": 0.6234,
+            "n": 154.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.7533,
+            "observed_rate": 0.5556,
+            "n": 27.0
+          }
+        ]
+      },
+      "within_7d": {
+        "brier_conformal": 0.162,
+        "brier_climatology": 0.2282,
+        "tau": 0.35,
+        "conformal_alert": {
+          "precision": 0.5695,
+          "recall": 0.8581,
+          "F1": 0.6846,
+          "alerts": 446,
+          "events": 296,
+          "false_alarms": 192,
+          "missed": 42,
+          "false_alarm_rate": 0.3529
+        },
+        "conformal_alert_tau_0.5": {
+          "precision": 0.6611,
+          "recall": 0.7973,
+          "F1": 0.7228,
+          "alerts": 357,
+          "events": 296,
+          "false_alarms": 121,
+          "missed": 60,
+          "false_alarm_rate": 0.2224
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.7409,
+          "recall": 0.6182,
+          "F1": 0.674,
+          "alerts": 247,
+          "events": 296,
+          "false_alarms": 64,
+          "missed": 113,
+          "false_alarm_rate": 0.1176
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.1)",
+            "mean_prob": 0.0373,
+            "observed_rate": 0.0664,
+            "n": 211.0
+          },
+          {
+            "bin": "[0.1, 0.3)",
+            "mean_prob": 0.2015,
+            "observed_rate": 0.1575,
+            "n": 146.0
+          },
+          {
+            "bin": "[0.3, 0.5)",
+            "mean_prob": 0.3978,
+            "observed_rate": 0.1825,
+            "n": 126.0
+          },
+          {
+            "bin": "[0.5, 0.7)",
+            "mean_prob": 0.5929,
+            "observed_rate": 0.4381,
+            "n": 105.0
+          },
+          {
+            "bin": "[0.7, 0.9)",
+            "mean_prob": 0.81,
+            "observed_rate": 0.743,
+            "n": 179.0
+          },
+          {
+            "bin": "[0.9, 1.01)",
+            "mean_prob": 0.9301,
+            "observed_rate": 0.7808,
+            "n": 73.0
+          }
+        ]
+      }
+    },
+    "interval_coverage_test": {
+      "aci": {
+        "coverage": 0.9086,
+        "mean_width": 7.4636,
+        "coverage_capped_days": 0.8131
+      },
+      "static": {
+        "coverage": 0.8613,
+        "mean_width": 6.6516,
+        "coverage_capped_days": 0.6432
+      },
+      "target": 0.9
+    }
+  }
+}
