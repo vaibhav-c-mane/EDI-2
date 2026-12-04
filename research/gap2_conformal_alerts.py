@@ -21,7 +21,9 @@ Run: python research/gap2_conformal_alerts.py  (after gap1)
 import numpy as np
 import pandas as pd
 
-from _common import RESULTS, save_json
+import json
+
+from _common import ARTIFACTS, RESULTS, save_json
 from app.ml.features import VAL_END
 
 WINDOW, MIN_CAL, TARGET_ALPHA, GAMMA = 60, 15, 0.10, 0.01
@@ -154,6 +156,14 @@ def main():
         p, wt, rep = run_model(pred, model)
         report[model] = rep
         wt.to_csv(RESULTS / f"gap2_alerts_{model}.csv", index=False)
+        if model == "lgbm_tobit":
+            # residuals of the most recent WINDOW days -> used by /api/prediction for live probabilities
+            last = p.target_day.max()
+            recent = p[p.target_day > last - WINDOW].dropna(subset=["r"])
+            cal = {f"{w}|{int(h)}": g.r.round(4).tolist() for (w, h), g in recent.groupby(["ward", "h"])}
+            (ARTIFACTS / "conformal_residuals.json").write_text(json.dumps(
+                {"window_days": WINDOW, "taus": {str(k): rep["test"][f"within_{k}d"]["tau"] for k in WINDOWS},
+                 "combine": rep["combine"], "residuals": cal}))
     save_json("gap2_metrics.json", report)
     rows = []
     for model in ("lgbm_tobit", "lgbm_occ"):

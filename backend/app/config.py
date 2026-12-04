@@ -13,7 +13,7 @@ load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
 class Settings:
     APP_NAME: str = "AI-Based Predictive Healthcare Resource Allocation and Demand Forecasting System"
-    APP_VERSION: str = "1.0.0-midsem"
+    APP_VERSION: str = "2.0.0-endsem"
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
         "postgresql+psycopg2://healthcare_user:healthcare_pass@localhost:5432/healthcare_db",

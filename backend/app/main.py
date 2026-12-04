@@ -18,8 +18,8 @@ app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description=(
-        "Mid-semester build: every module is connected to PostgreSQL except the Prediction "
-        "Module, which is a clearly-labelled Phase-2 prototype returning demonstration values."
+        "End-semester build: operational modules use PostgreSQL; the Prediction Module serves a "
+        "censoring-aware demand model trained on the synthetic daily dataset (see research/)."
     ),
 )
 

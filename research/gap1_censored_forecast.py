@@ -120,7 +120,8 @@ def main():
             rows.append({"subset": subset, "model": mod, **d[mod]})
     pd.DataFrame(rows).to_csv(RESULTS / "gap1_test_summary.csv", index=False)
 
-    joblib.dump({"models": models, "features": FEATURES, "sigma_cols": SIGMA_COLS,
+    serving = {k: models[k] for k in ("lgbm_occ", "tobit", "lgbm_tobit")}   # what /api/prediction needs
+    joblib.dump({"models": serving, "features": FEATURES, "sigma_cols": SIGMA_COLS,
                  "selected": best, "trained_on_days": f"1-{TRAIN_END}"}, ARTIFACTS / "demand_models.joblib")
     t = report["test"]["all_horizons"]
     print(f"saved {path}; selected={best}")
