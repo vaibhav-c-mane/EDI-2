@@ -1,1 +1,272 @@
-# EDI-2
+# AI-Based Predictive Healthcare Resource Allocation and Demand Forecasting System
+
+EDI Mid-Semester Project — React + FastAPI + PostgreSQL, runs fully locally on Windows 11.
+
+A web system for a network of hospitals that prioritises patients with an explainable score,
+allocates beds and medical resources without double-booking or negative stock, detects
+shortages automatically, and recommends other hospitals with spare capacity. A Phase-2
+prototype page shows where demand forecasting will be added.
+
+> **Mid-semester scope:** everything is functional and connected to PostgreSQL except the
+> Prediction Module, which is a clearly labelled prototype. *Actual ML model will be trained and
+> integrated during the End-Semester phase. Current values are demonstration data.*
+
+All patient, staff and hospital data in this project is **fictional**.
+
+---
+
+## Project structure
+
+```
+healthcare-resource-allocation/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              FastAPI app, CORS, error handlers
+│   │   ├── config.py            reads the project-root .env
+│   │   ├── database.py          SQLAlchemy engine/session
+│   │   ├── constants.py         allowed values, resource catalogue, shortage thresholds
+│   │   ├── models/              ORM tables (PK/FK/CHECK/UNIQUE)
+│   │   ├── schemas/             Pydantic request/response validation
+│   │   ├── services/            business logic (priority, allocation, shortages, alerts,
+│   │   │                        coordination, dashboard, reports, prediction demo)
+│   │   ├── routers/             REST endpoints, one file per module
+│   │   ├── seed_data.py         fictional demo data
+│   │   ├── seed.py              seeds THROUGH the real services
+│   │   └── init_db.py           create / reset / seed command
+│   ├── scripts/verify_backend.py automated API verification
+│   └── requirements.txt
+├── database/
+│   ├── create_database.sql      creates user + database
+│   ├── schema.sql               reference DDL (same schema the ORM creates)
+│   └── verification_queries.sql SQL checks for the viva
+├── frontend/
+│   ├── src/
+│   │   ├── api/                 Axios client + one function per endpoint
+│   │   ├── context/             toasts, shared options/hospitals/alert counts
+│   │   ├── hooks/               useApi (loading/error), useAction (writes + toasts)
+│   │   ├── components/          layout, sidebar, tables, modals, badges, patient form
+│   │   ├── pages/               one file per module (13 pages)
+│   │   ├── styles/global.css    design tokens and all styles
+│   │   └── utils/               formatting and chart colours
+│   ├── index.html
+│   ├── vite.config.js           reads the project-root .env (envDir: '..')
+│   └── package.json
+├── docs/                        project report chapters, research mapping, diagrams (PNG)
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Prerequisites (Windows 11)
+
+| Tool | Version | Check |
+|---|---|---|
+| Python | 3.11 or 3.12 (3.10+ required) | `python --version` |
+| PostgreSQL | 14, 15, 16 or 17 | `psql --version` |
+| Node.js | 18 or newer (LTS) | `node --version` |
+| VS Code | any | — |
+
+If `psql` is "not recognized", add PostgreSQL's `bin` folder to PATH for the current
+PowerShell window (change `16` to your version):
+
+```powershell
+$env:Path += ";C:\Program Files\PostgreSQL\16\bin"
+```
+
+---
+
+## 1. PostgreSQL database setup
+
+Make sure the PostgreSQL service is running (Windows key → *Services* →
+`postgresql-x64-16` → Running). Then, in PowerShell **at the project root**:
+
+```powershell
+psql -U postgres -f database/create_database.sql
+```
+
+Enter the `postgres` password you chose while installing PostgreSQL. This creates:
+
+- user `healthcare_user` / password `healthcare_pass`
+- database `healthcare_db` owned by that user
+
+(Messages like *role already exists* on a second run are harmless.)
+
+## 2. Environment variables
+
+At the project root:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Default contents (edit only if you changed the user/password/port):
+
+```
+DATABASE_URL=postgresql+psycopg2://healthcare_user:healthcare_pass@localhost:5432/healthcare_db
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+VITE_API_BASE_URL=http://localhost:8000/api
+```
+
+## 3. Backend installation and run
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m app.init_db --reset --seed
+uvicorn app.main:app --reload --port 8000
+```
+
+If activation fails with *running scripts is disabled*, run this once and retry:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Expected output of `init_db`:
+
+```
+Creating tables ...
+Seeding fictional demo data ...
+  hospitals        5
+  beds             107
+  doctors          22
+  nurses           34
+  ambulances       12
+  patients         47
+  requirements     32
+  alerts_created   8
+Done.
+```
+
+`--reset` drops and recreates all tables, so you can use it any time to restore the demo data.
+
+## 4. Local URLs
+
+| What | URL |
+|---|---|
+| Backend API | http://localhost:8000 |
+| Interactive API docs (Swagger) | http://localhost:8000/docs |
+| Health check | http://localhost:8000/api/health |
+| Frontend | http://localhost:5173 |
+
+## 5. Frontend installation and run
+
+Open a **second** PowerShell window (keep uvicorn running in the first):
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. `npm install` downloads the packages once (React, React Router,
+Axios, Recharts, Lucide icons, IBM Plex Sans font); after that everything runs offline.
+The frontend reads `VITE_API_BASE_URL` from the project-root `.env`.
+
+If PowerShell blocks `npm` with *running scripts is disabled*, use `npm.cmd install` and
+`npm.cmd run dev`, or run the `Set-ExecutionPolicy` command shown above once.
+
+## 6. Verification
+
+Keep uvicorn running. Open a **second** PowerShell window:
+
+```powershell
+cd backend
+.\venv\Scripts\Activate.ps1
+python scripts/verify_backend.py
+```
+
+Expected ending: `Result: 27 passed, 0 failed` (exact count may vary slightly).
+The script only reads data or attempts operations that must be **rejected**
+(occupied bed, invalid patient/hospital, negative stock, over-allocation), so your data is unchanged.
+
+### Frontend click-through (about 5 minutes)
+
+| Step | Expected result |
+|---|---|
+| Open the Dashboard | 9 KPIs (Open alerts = 8); "Needs attention now" shows the most severe open alerts; charts show 5 hospitals; sidebar footer says *Connected to PostgreSQL* |
+| Patients → Register patient, enter age 80, severity Critical, SpO₂ 82 | Priority preview updates live to Critical with reasons; saving shows a success message and the patient appears at the top |
+| Patients → View on any patient | Score, level and a reason for every point |
+| Beds → pick *Lakeside District* → click a free ICU bed | Only eligible patients are listed (Anil Sawant); allocate works and the tile turns *Occupied* |
+| Beds → click an occupied bed → Release bed → tick discharge → Confirm | Tile turns *Available*; *Show history* lists the allocation and the release |
+| Resource allocation → a Ventilator row for CityCare | *Available at hospital* is 0 in red; *Allocate* is hidden; *Find elsewhere* opens coordination |
+| Hospital coordination → first patient (Farida Begum, CityCare) | Other hospitals ranked for an ICU bed and a ventilator, each with score breakdown and reasons; *Save recommendation* adds a row below |
+| Medical resources → Restock *Oxygen Cylinder* at Green Valley by 20 | Stock becomes *Adequate*; on *Shortages & alerts* that alert is now *Resolved* automatically |
+| Shortages & alerts → Resolve on an ICU alert | Rejected with an explanation (the shortage still exists); *Acknowledge* works |
+| Doctors & nurses → Nurses → set a Lakeside nurse to *Available* | The Lakeside nurse-shortage alert changes from Critical to Warning |
+| Reports → CSV buttons | Each downloads a `.csv` file; *Print report* gives a printable page |
+| Prediction module | Dashed demo charts and the End-Semester disclaimer |
+
+To restore the original demo data at any time: `python -m app.init_db --reset --seed` (in `backend/`).
+
+Direct database check (optional):
+
+```powershell
+psql -U healthcare_user -d healthcare_db -f database/verification_queries.sql
+```
+
+The consistency queries in section 6 of that file must return zero rows.
+
+---
+
+## Documentation
+
+The project report is in [`docs/`](docs/README.md):
+
+| Chapter | File |
+|---|---|
+| Problem statement, objectives | [docs/01_introduction.md](docs/01_introduction.md) |
+| Existing system, proposed system, features | [docs/02_system_analysis.md](docs/02_system_analysis.md) |
+| Architecture | [docs/03_architecture.md](docs/03_architecture.md) |
+| Database / ER description | [docs/04_database_design.md](docs/04_database_design.md) |
+| Research background, research gap | [docs/05_research_background.md](docs/05_research_background.md) |
+| Research mapping | [docs/research_mapping.md](docs/research_mapping.md) |
+| Implementation (algorithms, worked examples, testing) | [docs/06_implementation.md](docs/06_implementation.md) |
+| Mid-sem scope, limitations, future scope | [docs/07_scope_limitations_future.md](docs/07_scope_limitations_future.md) |
+| Demo script and viva questions | [docs/08_demo_and_viva_guide.md](docs/08_demo_and_viva_guide.md) |
+| References | [docs/references.md](docs/references.md) |
+
+## Seeded demonstration scenarios
+
+| Hospital | Scenario demonstrated |
+|---|---|
+| CityCare General | ICU full (5 occupied + 1 maintenance), 2 ICU patients waiting, ventilators exhausted |
+| Sunrise Multispeciality | 7 free ICU beds and spare ventilators → recommended transfer target |
+| Green Valley Community | No free general beds (2 waiting), oxygen cylinders below threshold |
+| Lakeside District | Limited doctors and nurses, no ambulance available, O-negative blood short |
+| Hillview Trauma Centre | Good capacity, available ambulances |
+
+## API overview (full detail at /docs)
+
+| Module | Main endpoints |
+|---|---|
+| Dashboard | `GET /api/dashboard/summary` |
+| Hospitals | `GET/POST /api/hospitals`, `PUT /api/hospitals/{id}`, `GET /api/hospitals/{id}/overview`, `GET /api/hospitals/capacity` |
+| Patients | `GET/POST /api/patients` (search/filter/sort), `PUT /api/patients/{id}`, `POST /api/patients/{id}/discharge`, `POST /api/patients/priority-preview` |
+| Beds | `GET/POST /api/beds`, `POST /api/beds/{id}/allocate`, `POST /api/beds/{id}/release`, `PATCH /api/beds/{id}/status`, `GET /api/beds/{id}/eligible-patients`, `GET /api/beds/history` |
+| Staff | `/api/doctors`, `/api/nurses` (CRUD + `PATCH …/{id}/status`) |
+| Ambulances | `/api/ambulances` (CRUD + `PATCH …/{id}/status`) |
+| Resources | `GET/POST /api/resources`, `PUT /api/resources/{id}`, `POST /api/resources/{id}/restock` |
+| Requirements & allocation | `GET/POST /api/requirements`, `POST /api/requirements/{id}/allocate`, `POST /api/requirements/{id}/release`, `GET /api/allocations` |
+| Shortages & alerts | `GET /api/shortages`, `GET/POST /api/alerts`, `POST /api/alerts/scan`, `POST /api/alerts/{id}/acknowledge`, `POST /api/alerts/{id}/resolve` |
+| Coordination | `GET /api/coordination/patients-needing-support`, `GET /api/coordination/patients/{id}`, `GET /api/coordination/search`, `GET/POST /api/coordination/recommendations`, `PATCH /api/coordination/recommendations/{id}` |
+| Reports | `GET /api/reports/summary`, `GET /api/reports/export/{dataset}` (CSV) |
+| Prediction (Phase-2 prototype) | `GET /api/prediction/demo` — **demonstration values only** |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `password authentication failed for user "healthcare_user"` | Re-run step 1, or fix the password in `.env` |
+| `connection refused` / 503 from API | Start the PostgreSQL Windows service |
+| `relation "hospitals" does not exist` | Run `python -m app.init_db --reset --seed` from `backend/` |
+| `ModuleNotFoundError: app` | Run commands from inside the `backend/` folder |
+| Port 8000 busy | `uvicorn app.main:app --reload --port 8001` and update `VITE_API_BASE_URL` |
+| Frontend shows *Backend not reachable* | Start uvicorn; check `VITE_API_BASE_URL` in `.env`, then restart `npm run dev` |
+| CORS error in browser console | Use http://localhost:5173 exactly (it is listed in `CORS_ORIGINS`) |
+| `Port 5173 is already in use` | Close the other Vite window, or change `server.port` in `vite.config.js` and add the new origin to `CORS_ORIGINS` |
+| `'npm' is not recognized` | Install Node.js LTS from nodejs.org and reopen PowerShell |

@@ -1,0 +1,246 @@
+"""Multi-hospital coordination: RECOMMENDATION ONLY.
+
+When a patient's hospital lacks a bed or resource, other hospitals are ranked
+by a transparent weighted score:
+
+    score = 100 * (0.40 * capacity + 0.30 * proximity + 0.20 * load + 0.10 * transport)
+
+    capacity  = min(1, spare / (3 x quantity needed))  - spare after the target's own waiting demand
+    proximity = max(0, 1 - distance_km / 50)           - haversine distance
+    load      = 1 - utilisation of that bed/resource type at the target
+    transport = 1 if the source has a free ambulance, 0.5 if only the target does, else 0
+
+Nothing is ever transferred automatically.
+"""
+from typing import Optional
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.constants import MAX_RECOMMENDATION_DISTANCE_KM, RESOURCE_CATALOG
+from app.exceptions import ServiceError, not_found
+from app.models import Hospital, Patient, TransferRecommendation
+from app.services.capacity import compute_capacity, pending_resource_demand, resource_index
+from app.utils import haversine_km, pct, utcnow
+
+NOTICE = ("Recommendation only - no patient or resource is transferred automatically. "
+          "Final transfer decisions must be taken and coordinated by authorised staff.")
+
+
+class _Context:
+    """Loads every number needed for ranking ONCE per request."""
+
+    def __init__(self, db: Session):
+        self.capacity = compute_capacity(db)
+        self.demand = pending_resource_demand(db)
+        self.resources = resource_index(db)
+        self.hospitals = {h.id: h for h in db.scalars(select(Hospital)).all()}
+
+
+def _transport(ctx: _Context, source_id: int, target_id: int) -> tuple[float, str]:
+    src = ctx.capacity[source_id]["ambulances_available"]
+    tgt = ctx.capacity[target_id]["ambulances_available"]
+    if src > 0:
+        return 1.0, f"Source hospital has {src} ambulance(s) available for the transfer."
+    if tgt > 0:
+        return 0.5, f"No free ambulance at source, but the target hospital can dispatch {tgt}."
+    return 0.0, "No free ambulance at either hospital - transport must be arranged separately."
+
+
+def _score(spare: int, quantity: int, distance: float, utilization: float, transport: float) -> tuple[float, dict]:
+    capacity = min(1.0, spare / (3 * quantity))
+    proximity = max(0.0, 1 - distance / MAX_RECOMMENDATION_DISTANCE_KM)
+    load = max(0.0, 1 - utilization / 100)
+    total = 100 * (0.40 * capacity + 0.30 * proximity + 0.20 * load + 0.10 * transport)
+    breakdown = {
+        "capacity": round(capacity * 40, 1), "proximity": round(proximity * 30, 1),
+        "load": round(load * 20, 1), "transport": round(transport * 10, 1),
+    }
+    return round(total, 1), breakdown
+
+
+def _candidates(ctx: _Context, source_id: int, need_type: str, resource_name: Optional[str],
+                quantity: int) -> list[dict]:
+    source = ctx.hospitals[source_id]
+    results = []
+    for hid, c in ctx.capacity.items():
+        if hid == source_id:
+            continue
+        target = ctx.hospitals[hid]
+        if need_type in ("ICU Bed", "General Bed"):
+            prefix = "icu" if need_type == "ICU Bed" else "general"
+            available = c[f"{prefix}_available"]
+            reserved = c[f"waiting_{prefix}_demand"]
+            utilization = c[f"{prefix}_utilization"]
+            unit_label = f"{'ICU' if prefix == 'icu' else 'general'} bed(s)"
+        else:
+            res = ctx.resources.get((hid, resource_name))
+            if res is None:
+                continue
+            available = res.available_quantity
+            reserved = ctx.demand.get((hid, resource_name), 0)
+            utilization = pct(res.used_quantity, res.total_quantity)
+            unit_label = f"{res.unit} of {resource_name}"
+        spare = available - reserved
+        if spare < quantity:
+            continue
+        distance = round(haversine_km(source.latitude, source.longitude, target.latitude, target.longitude), 1)
+        transport, transport_reason = _transport(ctx, source_id, hid)
+        score, breakdown = _score(spare, quantity, distance, utilization, transport)
+        reasons = [
+            f"{available} {unit_label} available; {reserved} reserved for its own waiting patients, "
+            f"leaving {spare} spare (need {quantity}).",
+            f"Approximately {distance} km from {source.name}.",
+            f"Current utilisation at this hospital: {utilization}%.",
+            transport_reason,
+            f"{c['doctors_available']} doctor(s) and {c['nurses_available']} nurse(s) currently available there.",
+        ]
+        if need_type == "Resource" and available - quantity <= ctx.resources[(hid, resource_name)].threshold:
+            reasons.append("Caution: supplying this quantity would take the hospital to or below its "
+                           "own minimum threshold.")
+        if not target.emergency_capable:
+            reasons.append("Note: this hospital is not marked emergency-capable.")
+        results.append({
+            "hospital_id": hid, "hospital_name": target.name, "distance_km": distance,
+            "available": available, "reserved_for_own_patients": reserved, "spare_capacity": spare,
+            "utilization_pct": utilization, "score": score, "score_breakdown": breakdown, "reasons": reasons,
+        })
+    results.sort(key=lambda r: (-r["score"], r["distance_km"]))
+    return results
+
+
+def _local_available(ctx: _Context, hospital_id: int, need_type: str, resource_name: Optional[str]) -> int:
+    if need_type == "ICU Bed":
+        return ctx.capacity[hospital_id]["icu_available"]
+    if need_type == "General Bed":
+        return ctx.capacity[hospital_id]["general_available"]
+    res = ctx.resources.get((hospital_id, resource_name))
+    return res.available_quantity if res else 0
+
+
+def _patient_needs(ctx: _Context, patient: Patient) -> list[dict]:
+    needs = []
+    if patient.status == "Discharged":
+        return needs
+    if patient.required_bed_type != "None" and patient.bed is None:
+        need_type = "ICU Bed" if patient.required_bed_type == "ICU" else "General Bed"
+        local = _local_available(ctx, patient.hospital_id, need_type, None)
+        shortage = local < 1
+        needs.append({
+            "need_type": need_type, "need_detail": patient.required_bed_type, "quantity": 1,
+            "local_available": local, "local_shortage": shortage, "requirement_id": None,
+            "message": (f"No {need_type} free at {patient.hospital_name}; alternatives ranked below."
+                        if shortage else f"{local} {need_type}(s) free locally - allocate from the Beds page."),
+            "candidates": _candidates(ctx, patient.hospital_id, need_type, None, 1) if shortage else [],
+        })
+    for req in patient.requirements:
+        remaining = req.quantity_required - req.quantity_allocated
+        if remaining <= 0:
+            continue
+        local = _local_available(ctx, patient.hospital_id, "Resource", req.resource_name)
+        shortage = local < remaining
+        unit = RESOURCE_CATALOG[req.resource_name]["unit"]
+        needs.append({
+            "need_type": "Resource", "need_detail": req.resource_name, "quantity": remaining,
+            "local_available": local, "local_shortage": shortage, "requirement_id": req.id,
+            "message": (f"Needs {remaining} {unit} of {req.resource_name}; only {local} available locally."
+                        if shortage else f"{local} {unit} available locally - allocate from the Allocation page."),
+            "candidates": _candidates(ctx, patient.hospital_id, "Resource", req.resource_name, remaining)
+            if shortage else [],
+        })
+    return needs
+
+
+def patient_coordination(db: Session, patient_id: int) -> dict:
+    patient = db.get(Patient, patient_id)
+    if patient is None:
+        raise not_found("Patient", patient_id)
+    ctx = _Context(db)
+    return {
+        "patient_id": patient.id, "patient_code": patient.patient_code, "patient_name": patient.full_name,
+        "priority_level": patient.priority_level, "hospital_id": patient.hospital_id,
+        "hospital_name": patient.hospital_name, "needs": _patient_needs(ctx, patient), "notice": NOTICE,
+    }
+
+
+def patients_needing_support(db: Session) -> list[dict]:
+    ctx = _Context(db)
+    result = []
+    patients = db.scalars(select(Patient).where(Patient.status != "Discharged")
+                          .order_by(Patient.priority_score.desc())).all()
+    for p in patients:
+        needs = _patient_needs(ctx, p)
+        if not needs:
+            continue
+        result.append({
+            "patient_id": p.id, "patient_code": p.patient_code, "patient_name": p.full_name,
+            "priority_level": p.priority_level, "priority_score": p.priority_score,
+            "hospital_id": p.hospital_id, "hospital_name": p.hospital_name,
+            "unmet_needs": [f"{n['need_detail']} x{n['quantity']}" if n["need_type"] == "Resource"
+                            else n["need_type"] for n in needs],
+            "local_shortage": any(n["local_shortage"] for n in needs),
+        })
+    result.sort(key=lambda r: (not r["local_shortage"], -r["priority_score"]))
+    return result
+
+
+def search_capacity(db: Session, hospital_id: int, need_type: str, resource_name: Optional[str],
+                    quantity: int) -> dict:
+    hospital = db.get(Hospital, hospital_id)
+    if hospital is None:
+        raise not_found("Hospital", hospital_id)
+    if need_type == "Resource" and not resource_name:
+        raise ServiceError(400, "resource_name is required when need_type is 'Resource'.")
+    ctx = _Context(db)
+    local = _local_available(ctx, hospital_id, need_type, resource_name)
+    return {
+        "source_hospital_id": hospital.id, "source_hospital_name": hospital.name,
+        "need_type": need_type, "need_detail": resource_name if need_type == "Resource" else need_type,
+        "quantity": quantity, "local_available": local, "local_shortage": local < quantity,
+        "candidates": _candidates(ctx, hospital_id, need_type, resource_name, quantity), "notice": NOTICE,
+    }
+
+
+def save_recommendation(db: Session, patient_id: int, to_hospital_id: int, need_type: str,
+                        resource_name: Optional[str], quantity: int) -> TransferRecommendation:
+    patient = db.get(Patient, patient_id)
+    if patient is None:
+        raise ServiceError(400, f"Invalid patient: id {patient_id} does not exist.")
+    if patient.status == "Discharged":
+        raise ServiceError(409, "Patient is discharged.")
+    if to_hospital_id == patient.hospital_id:
+        raise ServiceError(400, "Target hospital must differ from the patient's current hospital.")
+    if need_type == "Resource" and not resource_name:
+        raise ServiceError(400, "resource_name is required when need_type is 'Resource'.")
+    ctx = _Context(db)
+    if to_hospital_id not in ctx.hospitals:
+        raise ServiceError(400, f"Invalid to_hospital_id: {to_hospital_id}.")
+    # Re-rank on the server so saved scores/reasons always reflect live data.
+    candidates = _candidates(ctx, patient.hospital_id, need_type, resource_name, quantity)
+    match = next((c for c in candidates if c["hospital_id"] == to_hospital_id), None)
+    if match is None:
+        raise ServiceError(409, "The selected hospital no longer has enough spare capacity for this need.")
+    rec = TransferRecommendation(
+        patient_id=patient.id, from_hospital_id=patient.hospital_id, to_hospital_id=to_hospital_id,
+        need_type=need_type, need_detail=resource_name if need_type == "Resource" else need_type,
+        quantity=quantity, score=match["score"], distance_km=match["distance_km"],
+        reasons=match["reasons"], status="Proposed",
+    )
+    db.add(rec)
+    db.commit()
+    return rec
+
+
+def decide_recommendation(db: Session, rec_id: int, status: str, note: Optional[str]) -> TransferRecommendation:
+    rec = db.get(TransferRecommendation, rec_id)
+    if rec is None:
+        raise not_found("Recommendation", rec_id)
+    if rec.status != "Proposed":
+        raise ServiceError(409, f"Recommendation already {rec.status.lower()}.")
+    rec.status = status
+    rec.decision_note = note or (
+        "Accepted by administrator - transfer to be coordinated manually." if status == "Accepted"
+        else "Rejected by administrator.")
+    rec.decided_at = utcnow()
+    db.commit()
+    return rec
