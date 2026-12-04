@@ -255,7 +255,7 @@ The project report is in [`docs/`](docs/README.md):
 | Shortages & alerts | `GET /api/shortages`, `GET/POST /api/alerts`, `POST /api/alerts/scan`, `POST /api/alerts/{id}/acknowledge`, `POST /api/alerts/{id}/resolve` |
 | Coordination | `GET /api/coordination/patients-needing-support`, `GET /api/coordination/patients/{id}`, `GET /api/coordination/search`, `GET/POST /api/coordination/recommendations`, `PATCH /api/coordination/recommendations/{id}` |
 | Reports | `GET /api/reports/summary`, `GET /api/reports/export/{dataset}` (CSV) |
-| Prediction (Phase-2 prototype) | `GET /api/prediction/demo` — **demonstration values only** |
+| Prediction (End-Semester) | `GET /api/prediction` — 7-day demand forecast from the trained model; `GET /api/prediction/research` — research results |
 
 ## Troubleshooting
 
@@ -270,3 +270,19 @@ The project report is in [`docs/`](docs/README.md):
 | CORS error in browser console | Use http://localhost:5173 exactly (it is listed in `CORS_ORIGINS`) |
 | `Port 5173 is already in use` | Close the other Vite window, or change `server.port` in `vite.config.js` and add the new origin to `CORS_ORIGINS` |
 | `'npm' is not recognized` | Install Node.js LTS from nodejs.org and reopen PowerShell |
+
+
+## End-Semester (Phase 2): research gaps and trained model
+
+The Prediction Module now serves a trained **censoring-aware demand model**, and five research gaps
+are implemented and evaluated in [`research/`](research). See
+[docs/09_research_gaps_results.md](docs/09_research_gaps_results.md) for methods and results.
+
+```bash
+cd backend && pip install -r requirements.txt     # adds numpy, pandas, scikit-learn, lightgbm, pulp
+cd .. && python research/run_all.py               # retrains the model and regenerates all results (~1 min)
+```
+
+New pages: **Demand forecast** (`/prediction`) and **Research results** (`/research`).
+`/api/prediction` reads the history from the CSV dataset, so it works even before PostgreSQL is seeded.
+All results are simulation findings on synthetic data.

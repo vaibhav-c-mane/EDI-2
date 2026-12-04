@@ -1,78 +1,105 @@
+import { useMemo, useState } from 'react';
 import {
-  Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { api } from '../api/endpoints.js';
 import { useApi } from '../hooks/useApi.js';
 import { AsyncBlock, PageHeader, Panel } from '../components/ui.jsx';
 import { C } from '../utils/colors.js';
 
-function DemoChart({ title, children }) {
+const axis = { tick: { fontSize: 12, fill: C.axis } };
+const pct = (p) => `${Math.round(p * 100)}%`;
+
+function WardChart({ ward, label }) {
+  const rows = ward.forecast.map((d) => ({
+    day: d.day, demand: d.demand, naive: d.naive_occupancy_forecast, band: d.interval_80,
+  }));
   return (
-    <Panel title={title} className="demo-watermark">
+    <Panel title={`${label} beds: forecast demand vs capacity (${ward.capacity})`}
+      description={`Occupied today: ${ward.occupied_today}/${ward.capacity}. Shaded band = 80% conformal interval.`}>
       <div className="chart-box">
-        <ResponsiveContainer>{children}</ResponsiveContainer>
+        <ResponsiveContainer>
+          <ComposedChart data={rows} margin={{ top: 12, right: 12, left: -12, bottom: 0 }}>
+            <CartesianGrid stroke={C.grid} vertical={false} />
+            <XAxis dataKey="day" {...axis} /><YAxis {...axis} allowDecimals={false} /><Tooltip /><Legend />
+            <Area dataKey="band" name="80% interval" stroke="none" fill={C.icuAvailable} fillOpacity={0.3} />
+            <Line dataKey="demand" name="Demand (censoring-aware)" stroke={C.occupied} strokeWidth={2} />
+            <Line dataKey="naive" name="Naive (occupancy-trained)" stroke={C.axis} strokeDasharray="5 4" />
+            <ReferenceLine y={ward.capacity} stroke={C.critical} strokeDasharray="3 3" label={{ value: 'capacity', fontSize: 11, fill: C.critical }} />
+          </ComposedChart>
+        </ResponsiveContainer>
       </div>
     </Panel>
   );
 }
 
-const axis = { tick: { fontSize: 12, fill: C.axis } };
+function RiskTable({ hospitals }) {
+  return (
+    <Panel title="Shortage risk: P(demand > capacity) within 1 / 3 / 7 days"
+      description="Alert when the probability reaches the threshold tuned on validation data (Research gap 2)." flush>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>Hospital</th><th>Ward</th><th>Occupied today</th><th>1 day</th><th>3 days</th><th>7 days</th></tr></thead>
+          <tbody>
+            {hospitals.flatMap((h) => Object.entries(h.wards).map(([w, ward]) => (
+              <tr key={`${h.hospital_id}-${w}`}>
+                <td>{h.hospital_name}</td><td>{w === 'icu' ? 'ICU' : 'General'}</td>
+                <td>{ward.occupied_today}/{ward.capacity}</td>
+                {['1', '3', '7'].map((k) => {
+                  const r = ward.p_shortage_within_days[k];
+                  return (
+                    <td key={k} style={{ color: r.alert ? C.critical : undefined, fontWeight: r.alert ? 600 : 400 }}>
+                      {pct(r.probability)}{r.alert ? ' ⚠ alert' : ''}
+                    </td>
+                  );
+                })}
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
 
 export default function Prediction() {
   const { data, loading, error, reload } = useApi(() => api.prediction(), []);
+  const [hid, setHid] = useState(null);
+  const hospital = useMemo(() => {
+    if (!data) return null;
+    return data.hospitals.find((h) => h.hospital_id === hid) || data.hospitals[0];
+  }, [data, hid]);
   return (
     <>
-      <PageHeader title="Prediction Module — Phase 2 Prototype"
-        description="A preview of the forecasting screen planned for the End-Semester phase." />
-      <div className="notice demo" style={{ marginBottom: 16 }}>
-        <strong>Actual ML model will be trained and integrated during the End-Semester phase. Current values are demonstration data.</strong>
-        <p className="small" style={{ marginTop: 4 }}>No model is trained or run in this build. The numbers below are fixed sample values served by <code>/api/prediction/demo</code>.</p>
-      </div>
+      <PageHeader title="Demand Forecast"
+        description="7-day bed-demand forecast from the trained censoring-aware model (LightGBM with Tobit likelihood)." />
       <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
         {data && (
           <div className="stack">
-            <div className="grid-2">
-              <DemoChart title="Future general-bed demand (next 7 days)">
-                <LineChart data={data.general_bed_demand} margin={{ top: 28, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid stroke={C.grid} vertical={false} />
-                  <XAxis dataKey="day" {...axis} /><YAxis {...axis} /><Tooltip />
-                  <Line type="monotone" dataKey="demand" name="Beds needed" stroke={C.occupied} strokeWidth={2} strokeDasharray="6 4" />
-                </LineChart>
-              </DemoChart>
-              <DemoChart title="Future ICU demand (next 7 days)">
-                <LineChart data={data.icu_demand} margin={{ top: 28, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid stroke={C.grid} vertical={false} />
-                  <XAxis dataKey="day" {...axis} /><YAxis {...axis} /><Tooltip />
-                  <Line type="monotone" dataKey="demand" name="ICU beds needed" stroke={C.icuOccupied} strokeWidth={2} strokeDasharray="6 4" />
-                </LineChart>
-              </DemoChart>
+            <div className="notice">
+              <strong>{data.notice}</strong>
+              <p className="small" style={{ marginTop: 4 }}>
+                Model <code>{data.model}</code>, trained on days {data.trained_on_days}; history up to {data.data_as_of}.
+                {data.test_accuracy?.capped_days && (
+                  <> Test MASE on days when the ward was full: censoring-aware {data.test_accuracy.capped_days.lgbm_tobit.toFixed(2)} vs
+                    naive {data.test_accuracy.capped_days.lgbm_occ.toFixed(2)} (lower is better).</>
+                )}
+              </p>
             </div>
-            <div className="grid-2">
-              <DemoChart title="Expected admissions">
-                <BarChart data={data.expected_admissions} margin={{ top: 28, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid stroke={C.grid} vertical={false} />
-                  <XAxis dataKey="day" {...axis} /><YAxis {...axis} /><Tooltip />
-                  <Bar dataKey="admissions" name="Admissions" fill={C.primary} fillOpacity={0.55} stroke={C.primary} strokeDasharray="4 3" />
-                </BarChart>
-              </DemoChart>
-              <DemoChart title="Resource demand trends">
-                <LineChart data={data.resource_demand_trends} margin={{ top: 28, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid stroke={C.grid} vertical={false} />
-                  <XAxis dataKey="day" {...axis} /><YAxis {...axis} /><Tooltip /><Legend />
-                  <Line type="monotone" dataKey="oxygen_cylinders" name="Oxygen cylinders" stroke={C.primary} strokeDasharray="6 4" />
-                  <Line type="monotone" dataKey="ventilators" name="Ventilators" stroke={C.icuOccupied} strokeDasharray="6 4" />
-                  <Line type="monotone" dataKey="blood_units" name="Blood units" stroke={C.critical} strokeDasharray="6 4" />
-                </LineChart>
-              </DemoChart>
+            <div className="row">
+              <label className="small muted" htmlFor="hosp">Hospital</label>
+              <select id="hosp" className="select" value={hospital?.hospital_id}
+                onChange={(e) => setHid(Number(e.target.value))}>
+                {data.hospitals.map((h) => <option key={h.hospital_id} value={h.hospital_id}>{h.hospital_name}</option>)}
+              </select>
             </div>
-            <Panel title="Plan for the End-Semester phase">
-              <div className="grid-3">
-                <div><h3 style={{ marginBottom: 6 }}>Candidate models</h3><ul>{data.planned_approach.candidate_models.map((m) => <li key={m}>{m}</li>)}</ul></div>
-                <div><h3 style={{ marginBottom: 6 }}>Planned features</h3><ul>{data.planned_approach.planned_features.map((m) => <li key={m}>{m}</li>)}</ul></div>
-                <div><h3 style={{ marginBottom: 6 }}>Evaluation</h3><ul>{data.planned_approach.evaluation_metrics.map((m) => <li key={m}>{m}</li>)}</ul>
-                  <p className="small muted">{data.planned_approach.data_source}</p></div>
+            {hospital && (
+              <div className="grid-2">
+                <WardChart ward={hospital.wards.general} label="General" />
+                <WardChart ward={hospital.wards.icu} label="ICU" />
               </div>
-            </Panel>
+            )}
+            <RiskTable hospitals={data.hospitals} />
           </div>
         )}
       </AsyncBlock>

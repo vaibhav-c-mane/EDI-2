@@ -13,6 +13,7 @@ import Alerts from './pages/Alerts.jsx';
 import Coordination from './pages/Coordination.jsx';
 import Reports from './pages/Reports.jsx';
 import Prediction from './pages/Prediction.jsx';
+import ResearchResults from './pages/ResearchResults.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="coordination" element={<Coordination />} />
         <Route path="reports" element={<Reports />} />
         <Route path="prediction" element={<Prediction />} />
+        <Route path="research" element={<ResearchResults />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
