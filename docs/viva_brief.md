@@ -15,7 +15,7 @@ B.Tech EDI project. All data is synthetic/fictional; all research results are si
 |---|---|---|
 | Database | **PostgreSQL** via **SQLAlchemy 2.0** ORM (psycopg2 driver) | 12 tables with PK/FK/CHECK/UNIQUE constraints; row-level locks prevent double-booking |
 | Backend | **FastAPI** (Python), Pydantic validation, Uvicorn server | REST API, 10+ routers, business logic in `services/` |
-| Frontend | **React 18 + Vite**, React Router, Axios, **Recharts**, lucide-react icons | 15 pages incl. Demand forecast and Research results |
+| Frontend | **React 18 + Vite**, React Router, Axios, **Recharts**, lucide-react icons | 14 pages incl. Demand forecast and Research results |
 | ML / research | **pandas, NumPy, SciPy, scikit-learn, LightGBM, joblib** | Feature building, Tobit model (SciPy optimiser), LightGBM with custom loss |
 | Optimisation | **PuLP 2.9 + CBC** solver | Transfer MIP (gap 3) and bundle-allocation IP (gap 5) |
 | Deployment (optional) | Docker, Render (backend), Vercel (frontend), Neon (Postgres) | Config in repo; see `docs/10_deployment.md` |
