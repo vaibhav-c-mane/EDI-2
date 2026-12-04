@@ -174,5 +174,13 @@ which a real system would weigh against transfer risk).
 - Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, 22(4), 679-688.
 - Ke, G. et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *NeurIPS 2017*.
 - Gibbs, I., & Candes, E. (2021). Adaptive conformal inference under distribution shift. *NeurIPS 2021*.
-- Dijkstra, S. et al. (2023). Dynamic fair balancing of COVID-19 patients over hospitals based on forecasts of bed occupancy. *Omega*.
+- Dijkstra, S. et al. (2023). *Omega* (look-ahead, fair balancing of COVID-19 patients over hospitals).
 - Parker, F. et al. (2020). Optimal resource and demand redistribution for healthcare systems under stress from COVID-19. arXiv:2011.03528.
+- Candes, E., Lei, L., & Ren, Z. (2021). Conformalized survival analysis. arXiv:2103.09763 (conformal prediction with censored outcomes; closest work to Gap 2).
+- Doldo, P., & Pender, J. (2022). arXiv:2205.00070 (routing on delayed queue information can cause oscillation) (closest theory to Gap 4).
+- Dong, J., Yom-Tov, E., & Yom-Tov, G. B. (2019). *Management Science*. doi:10.1287/mnsc.2018.3048 (published ED wait times shift where patients go).
+- Vohra, N. et al. (2023). *Health Affairs*. doi:10.1377/hlthaff.2022.01657 (load imbalance across US hospital regions during COVID-19).
+- Interhospital transfer optimisation, *Manufacturing & Service Operations Management* (2025). doi:10.1287/msom.2025.0497.
+- Blanco, V., Gazquez, R., & Leal, M. (2022). *TOP*. doi:10.1007/s11750-022-00643-3 (equipment allocation; closest work to Gap 5).
+
+Entries given with a description instead of a title should be verified against the DOI before submission.
