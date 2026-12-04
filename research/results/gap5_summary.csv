@@ -1,0 +1,5 @@
+policy,weighted_served,patients,fully_served,allocated_units,stranded_units,transfers,served_Critical,total_Critical,served_Severe,total_Severe,served_Moderate,total_Moderate,served_Mild,total_Mild,stranded_share,fully_served_rate,critical_served_rate
+current_sequential,1631,1557,535,3493,1694,0,102,257,61,207,199,553,173,540,0.4849699398797595,0.3436095054592164,0.3968871595330739
+greedy_bundle,1708,1557,586,1927,0,0,102,257,61,207,225,553,198,540,0.0,0.37636480411046885,0.3968871595330739
+ip_bundle_local,1708,1557,586,1927,0,0,102,257,61,207,225,553,198,540,0.0,0.37636480411046885,0.3968871595330739
+ip_bundle_network,3199,1557,1003,3956,0,481,204,257,115,207,423,553,261,540,0.0,0.6441875401412974,0.7937743190661478

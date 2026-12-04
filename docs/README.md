@@ -17,6 +17,7 @@ extension (recommended automatically when you open the project).
 | [research_mapping.md](research_mapping.md) | Research areas mapped to project features |
 | [06_implementation.md](06_implementation.md) | Algorithms, worked examples, data consistency, testing |
 | [07_scope_limitations_future.md](07_scope_limitations_future.md) | Mid-sem scope, limitations, future scope |
+| [09_research_gaps_results.md](09_research_gaps_results.md) | End-Semester: five research gaps, methods and results |
 | [08_demo_and_viva_guide.md](08_demo_and_viva_guide.md) | 10-minute demo script and likely viva questions |
 | [references.md](references.md) | Full reference list |
 

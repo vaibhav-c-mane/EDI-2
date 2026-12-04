@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   Ambulance, BarChart3, BedDouble, Bell, Building2, ClipboardList, LayoutDashboard, Package,
-  Share2, Stethoscope, TrendingUp, Users,
+  FlaskConical, Share2, Stethoscope, TrendingUp, Users,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 
@@ -32,7 +32,13 @@ const GROUPS = [
       { to: '/reports', label: 'Reports', icon: BarChart3 },
     ],
   },
-  { label: 'Phase 2 prototype', items: [{ to: '/prediction', label: 'Prediction module', icon: TrendingUp }] },
+  {
+    label: 'Forecasting & research',
+    items: [
+      { to: '/prediction', label: 'Demand forecast', icon: TrendingUp },
+      { to: '/research', label: 'Research results', icon: FlaskConical },
+    ],
+  },
 ];
 
 export default function Sidebar({ open }) {
