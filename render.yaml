@@ -1,0 +1,15 @@
+# Render Blueprint for the FastAPI backend (free web service, Docker).
+# Database: use Neon (or Supabase) Postgres and paste its connection string as DATABASE_URL.
+services:
+  - type: web
+    name: healthcare-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false   # e.g. postgresql+psycopg2://USER:PASSWORD@HOST/DB?sslmode=require
+      - key: CORS_ORIGINS
+        sync: false   # e.g. https://your-app.vercel.app
