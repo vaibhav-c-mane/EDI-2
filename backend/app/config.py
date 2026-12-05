@@ -27,4 +27,12 @@ class Settings:
     ]
 
 
+    # Authentication. Set a long random SECRET_KEY in production (.env or host settings).
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-only-change-me")
+    TOKEN_HOURS: int = int(os.getenv("TOKEN_HOURS", "12"))
+    AUTH_ENABLED: bool = os.getenv("AUTH_ENABLED", "true").lower() != "false"
+    ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin")
+    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
+
+
 settings = Settings()

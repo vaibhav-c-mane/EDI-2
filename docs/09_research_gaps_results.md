@@ -169,6 +169,97 @@ which a real system would weigh against transfer risk).
 
 ---
 
+## 9.6 Real-data validation (Gaps 1, 2 and 3)
+
+**Data.** Official daily hospital occupancy of the **21 Italian regions** published by the Italian
+Civil Protection Department (Protezione Civile, `github.com/pcm-dpc/COVID-19`, licence CC-BY-4.0):
+general ward ("ricoverati con sintomi") and ICU ("terapia intensiva") = **42 real daily series,
+852 days (2020-09-01 to 2022-12-31)**. Prepared by `data/prepare_real_italy_dataset.py`.
+(The U.S. HHS file is weekly and was not downloadable from the build environment; the Italian file is
+daily, official and public.)
+
+**Design.** Real occupancy is the true demand. Because real hospitals expand beds in a crisis, the
+true capacity is not in the file, so a **fixed capacity is imposed per series at a quantile q of its
+own occupancy** (q = 0.75 main; 0.60 and 0.90 sensitivity). Models see only the capped series plus
+real new-case counts and the calendar, and are scored against the real (uncapped) occupancy. This is
+the standard way to test a censoring method when the uncensored truth must be known.
+**Forward-chaining evaluation:** three 6-month test blocks (2021H2, 2022H1, 2022H2); for each block
+the model is trained on all earlier data except the last 60 days, which are the out-of-sample
+conformal calibration window. Script: `research/real_data_censored_forecast.py`.
+
+**Gap 1 on real data: MASE (mean over the 3 test blocks) and bias in beds**
+
+| Capacity at | Days | Persistence | LightGBM on occupancy | Tobit | **LightGBM + Tobit** |
+|---|---|---|---|---|---|
+| q = 0.60, full-ward days | 38,062 | 6.65 (bias -78) | 6.77 (-79) | 4.62 (-43) | **4.41 (-45)** |
+| q = 0.75, all days | 155,232 | **1.63** | 1.85 | 1.92 | 1.73 |
+| q = 0.75, full-ward days | 11,081 | 4.62 (bias -45) | 4.58 (-44) | 3.14 (-10) | **3.00 (-11)** |
+| q = 0.90, full-ward days | 861 | 4.23 (-46) | 3.49 (-40) | **2.52 (-5)** | 3.42 (+24) |
+
+**Finding.** On real data the censoring-aware models cut error on full-ward days by **34%** (3.00 vs
+4.58 at q = 0.75) and shrink the shortage-day under-forecast from about **-44 beds to about -10**.
+Across all days, simple persistence remains hard to beat at 1-7 days, which is reported as is.
+When very few days are capped (q = 0.90) the linear Tobit is the most reliable.
+
+**Gap 2 on real data (q = 0.75, tau = 0.5, no tuning):**
+
+| Window | Method | Precision | Recall | F1 | False alarms | Brier |
+|---|---|---|---|---|---|---|
+| 1 day | Conformal, censoring-aware | 0.803 | 0.948 | **0.869** | 338 | **0.015** |
+| 1 day | Conformal, naive model | 0.828 | 0.197 | 0.318 | 59 | 0.033 |
+| 1 day | Current fixed threshold | 0.587 | 0.998 | 0.740 | 1,016 | - |
+| 3 days | Conformal, censoring-aware | 0.757 | 0.951 | **0.843** | 507 | 0.022 |
+| 3 days | Current fixed threshold | 0.660 | 0.980 | 0.788 | 838 | - |
+| 7 days | Conformal, censoring-aware | 0.667 | 0.952 | 0.784 | 913 | 0.035 |
+| 7 days | Current fixed threshold | 0.714 | 0.916 | **0.802** | 705 | - |
+
+90% interval coverage per test block, adaptive conformal vs static: 89.6% vs 94.6% (2021H2),
+**90.2% vs 66.5% (2022H1, Omicron wave)**, 89.9% vs 84.9% (2022H2). ACI stays on target under drift
+where static conformal collapses.
+**Finding.** On real data the calibrated alert beats the fixed rule at 1 and 3 days (F1 0.87 vs 0.74,
+with 67% fewer false alarms at 1 day); at 7 days the fixed rule is slightly better. The naive model's
+probabilities miss most shortages (recall 0.20), showing why censoring matters for alerts.
+
+**Gap 3 on real data** (`research/real_gap3_transfers.py`, transfers between regions, distances from
+the regional coordinates in the same file, stay 7 days):
+
+| Policy | Transfers | Boomerangs | Boomerang rate | km |
+|---|---|---|---|---|
+| Greedy, today only (current) | 7,318 | 4,687 | 64.0% | 3,437,727 |
+| MIP, naive forecast | 9,137 | 9,012 | 98.6% | 2,152,866 |
+| MIP, censoring-aware | 8,571 | 5,920 | 69.1% | 2,094,223 |
+| MIP, censoring-aware p80 | 8,264 | 5,521 | 66.8% | 2,088,680 |
+| MIP, perfect forecast | 8,929 | 7,794 | 87.3% | 2,154,521 |
+
+**Finding (mixed).** Almost all transfers happen in the 2022H1 Omicron wave, when nearly every region
+is above the capacity scenario, so boomerangs are unavoidable and patients waiting are identical for
+all policies (the network as a whole lacks beds). Inside the look-ahead MIP, censoring-aware forecasts
+cut boomerangs by **34-39%** versus naive forecasts, and every MIP variant cuts travel by **37-39%**
+versus greedy. The MIP does not beat greedy on boomerang rate in a network-wide surge; on the synthetic
+data (local surges) it does.
+
+## 9.7 Robustness checks
+- **Gap 3, second period (synthetic):** validation days 421-508 have few overflows; all policies give
+  0-1 boomerangs, and the MIP still cuts travel by 15% (`gap3_robustness_periods.csv`).
+- **Gap 5, transfer risk:** adding a cost per transfer equal to 2.5 priority points still doubles
+  Critical patients fully served (102 to 204) with 161 transfers instead of 481; at 4.5 points,
+  195 Critical served with 93 transfers.
+
+## 9.8 Status of the limitations
+
+| Earlier limitation | Status now |
+|---|---|
+| Only synthetic data | **Resolved for forecasting and alerts:** gaps 1-3 validated on 42 real daily series; the live API serves a real-data model (`/api/prediction/real`). Gaps 4-5 need per-hospital ventilator, nurse and ambulance logs, which no public dataset provides, so they remain simulations calibrated to the project data. |
+| Under-forecast during shortages | **Largely reduced:** on real data bias on full-ward days fell from -44 to -10 beds. |
+| Gap 2 better only at 7 days | **Resolved on real data:** better at 1 and 3 days; fixed rule still slightly better at 7 days. |
+| Gap 3 numbers small | **Resolved:** real data adds 3 test blocks and thousands of transfers; synthetic adds a second period. |
+| Gap 5 ignores transfer risk | **Resolved:** transfer-cost sensitivity added. |
+| No login | **Resolved:** login with hashed passwords, signed tokens and admin / staff / viewer roles. |
+| Priority score not clinically validated | **Cannot be removed in software:** validation needs real patient outcomes and ethics approval. The score stays decision support only. |
+| Capacity of the real regions unknown | Inherent to public data; handled by the q-scenario design and sensitivity analysis. |
+
+---
+
 ## References for this chapter
 - Tobin, J. (1958). Estimation of relationships for limited dependent variables. *Econometrica*, 26(1), 24-36.
 - Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, 22(4), 679-688.
@@ -181,6 +272,7 @@ which a real system would weigh against transfer risk).
 - Dong, J., Yom-Tov, E., & Yom-Tov, G. B. (2019). *Management Science*. doi:10.1287/mnsc.2018.3048 (published ED wait times shift where patients go).
 - Vohra, N. et al. (2023). *Health Affairs*. doi:10.1377/hlthaff.2022.01657 (load imbalance across US hospital regions during COVID-19).
 - Interhospital transfer optimisation, *Manufacturing & Service Operations Management* (2025). doi:10.1287/msom.2025.0497.
+- Dipartimento della Protezione Civile. COVID-19 Italia - official regional data. github.com/pcm-dpc/COVID-19 (CC-BY-4.0).
 - Blanco, V., Gazquez, R., & Leal, M. (2022). *TOP*. doi:10.1007/s11750-022-00643-3 (equipment allocation; closest work to Gap 5).
 
 Entries given with a description instead of a title should be verified against the DOI before submission.

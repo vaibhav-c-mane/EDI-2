@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 
 COPY backend backend
 COPY data/hospital_daily_operations_synthetic.csv data/hospital_daily_operations_synthetic.csv
+COPY data/real_italy_regional_hospital_daily.csv data/real_italy_regional_hospital_daily.csv
 COPY research/results/*.json research/results/
 
 WORKDIR /srv/backend

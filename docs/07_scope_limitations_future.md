@@ -56,3 +56,5 @@
 8. Per-hospital configurable thresholds and notification by e-mail/SMS.
 9. Integration with hospital information systems through standards such as HL7 FHIR.
 10. Comparison of the rule-based priority score with an ML triage model under clinical guidance.
+
+> **End-Semester update:** several limitations above have since been addressed (real data, login, robustness). See [09_research_gaps_results.md, section 9.8](09_research_gaps_results.md#98-status-of-the-limitations).

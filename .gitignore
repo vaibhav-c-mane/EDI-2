@@ -20,3 +20,4 @@ npm-debug.log*
 .idea/
 Thumbs.db
 .DS_Store
+research/results/real_gap1_predictions.csv

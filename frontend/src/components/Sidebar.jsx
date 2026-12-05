@@ -4,6 +4,7 @@ import {
   FlaskConical, Share2, Stethoscope, TrendingUp, Users,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const GROUPS = [
   { label: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
@@ -43,6 +44,7 @@ const GROUPS = [
 
 export default function Sidebar({ open }) {
   const { alertCounts, backendOk } = useAppData();
+  const { user, logout } = useAuth();
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <div className="brand">
@@ -70,6 +72,10 @@ export default function Sidebar({ open }) {
           </div>
         ))}
       </nav>
+      <div className="sidebar-foot" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span className="small">{user?.username} ({user?.role})</span>
+        <button type="button" className="btn btn-sm" onClick={logout}>Log out</button>
+      </div>
       <div className="sidebar-foot">
         <span className={`status-dot ${backendOk ? 'ok' : backendOk === false ? 'down' : ''}`} />
         {backendOk ? 'Connected to PostgreSQL' : backendOk === false ? 'Backend offline' : 'Connecting…'}

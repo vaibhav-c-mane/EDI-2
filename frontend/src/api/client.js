@@ -4,6 +4,15 @@ export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8
 
 const client = axios.create({ baseURL: API_BASE, timeout: 20000 });
 
+// Attach the login token (stored by AuthContext) to every request.
+client.interceptors.request.use((config) => {
+  try {
+    const token = JSON.parse(localStorage.getItem('hra_auth'))?.token;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+  } catch { /* not logged in */ }
+  return config;
+});
+
 /** Turn any Axios / FastAPI error into one readable sentence. */
 export function errorMessage(err) {
   if (err?.response) {

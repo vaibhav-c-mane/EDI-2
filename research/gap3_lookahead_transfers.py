@@ -36,6 +36,7 @@ from gap4_stale_data_herding import DIST
 
 LOS = {"icu": 3, "general": 4}
 START, END = 511, 598
+PERIODS = {"validation_421_508": (421, 508), "test_511_598": (511, 598)}
 WEIGHTS = {1: 0.7, 2: 0.5}
 POLICIES = ["greedy_today", "mip_naive", "mip_corrected", "mip_corrected_p80", "mip_oracle"]
 
@@ -91,7 +92,7 @@ def greedy(over, free, cap):
     return plan
 
 
-def simulate(ward, demand, cap, policy, fc):
+def simulate(ward, demand, cap, policy, fc, start=START, end=END):
     n, los = len(cap), LOS[ward]
     cohorts = []          # (src, dst, count, last_day_inclusive)
     m = dict(transfers=0, boomerangs=0, waiting_patient_days=0, km=0.0, overflow_days=0)
@@ -105,7 +106,7 @@ def simulate(ward, demand, cap, policy, fc):
                 in_[j] += c
         return out_, in_
 
-    for t in range(START, END + 1):
+    for t in range(start, end + 1):
         out_, in_ = moved(t)
         load_t = demand.loc[t].values - out_ + in_
         over = np.maximum(0, load_t - cap).astype(int)
@@ -146,10 +147,16 @@ def main():
     raw = load(DATA)
     pred = pd.read_csv(RESULTS / "gap1_predictions_val_test.csv")
     fc = {m: forecast_lookup(pred, m) for m in ("lgbm_occ", "lgbm_tobit", "lgbm_tobit_p80")}
-    rows = []
+    rows, robust = [], []
     for ward, (demand, cap) in series(raw).items():
         for pol in POLICIES:
             rows.append({"ward": ward, "policy": pol, **simulate(ward, demand, cap, pol, fc)})
+            for period, (a, b) in PERIODS.items():
+                robust.append({"period": period, "ward": ward, "policy": pol, **simulate(ward, demand, cap, pol, fc, a, b)})
+    rb = pd.DataFrame(robust).groupby(["period", "policy"])[["transfers", "boomerangs", "km"]].sum().reset_index()
+    rb["boomerang_rate"] = rb.boomerangs / rb.transfers.clip(lower=1)
+    rb.to_csv(RESULTS / "gap3_robustness_periods.csv", index=False)
+    print(rb.round(3).to_string())
     df = pd.DataFrame(rows)
     tot = df.groupby("policy")[["transfers", "boomerangs", "waiting_patient_days", "km"]].sum()
     tot["boomerang_rate"] = tot.boomerangs / tot.transfers.clip(lower=1)
@@ -157,7 +164,8 @@ def main():
     save_json("gap3_metrics.json", {
         "description": "Look-ahead transfer MIP vs greedy, test days 511-598 (synthetic; simulation finding).",
         "settings": {"los_days": LOS, "horizon_days": 3, "lookahead_weights": WEIGHTS, "solver": "CBC via PuLP"},
-        "by_ward": df.to_dict(orient="records"), "total": tot.reset_index().to_dict(orient="records")})
+        "by_ward": df.to_dict(orient="records"), "total": tot.reset_index().to_dict(orient="records"),
+        "robustness_two_periods": rb.to_dict(orient="records")})
     print(df.round(3).to_string())
     print(tot.round(3).to_string())
 

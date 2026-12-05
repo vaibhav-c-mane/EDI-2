@@ -155,5 +155,87 @@
       "km": 802.0611,
       "boomerang_rate": 0.0722
     }
+  ],
+  "robustness_two_periods": [
+    {
+      "period": "test_511_598",
+      "policy": "greedy_today",
+      "transfers": 110,
+      "boomerangs": 22,
+      "km": 975.3308,
+      "boomerang_rate": 0.2
+    },
+    {
+      "period": "test_511_598",
+      "policy": "mip_corrected",
+      "transfers": 108,
+      "boomerangs": 19,
+      "km": 925.3722,
+      "boomerang_rate": 0.1759
+    },
+    {
+      "period": "test_511_598",
+      "policy": "mip_corrected_p80",
+      "transfers": 100,
+      "boomerangs": 11,
+      "km": 874.0732,
+      "boomerang_rate": 0.11
+    },
+    {
+      "period": "test_511_598",
+      "policy": "mip_naive",
+      "transfers": 109,
+      "boomerangs": 21,
+      "km": 936.8499,
+      "boomerang_rate": 0.1927
+    },
+    {
+      "period": "test_511_598",
+      "policy": "mip_oracle",
+      "transfers": 97,
+      "boomerangs": 7,
+      "km": 802.0611,
+      "boomerang_rate": 0.0722
+    },
+    {
+      "period": "validation_421_508",
+      "policy": "greedy_today",
+      "transfers": 34,
+      "boomerangs": 0,
+      "km": 318.4531,
+      "boomerang_rate": 0.0
+    },
+    {
+      "period": "validation_421_508",
+      "policy": "mip_corrected",
+      "transfers": 34,
+      "boomerangs": 1,
+      "km": 271.923,
+      "boomerang_rate": 0.0294
+    },
+    {
+      "period": "validation_421_508",
+      "policy": "mip_corrected_p80",
+      "transfers": 34,
+      "boomerangs": 1,
+      "km": 271.923,
+      "boomerang_rate": 0.0294
+    },
+    {
+      "period": "validation_421_508",
+      "policy": "mip_naive",
+      "transfers": 34,
+      "boomerangs": 1,
+      "km": 271.923,
+      "boomerang_rate": 0.0294
+    },
+    {
+      "period": "validation_421_508",
+      "policy": "mip_oracle",
+      "transfers": 34,
+      "boomerangs": 0,
+      "km": 272.6704,
+      "boomerang_rate": 0.0
+    }
   ]
 }

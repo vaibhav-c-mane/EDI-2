@@ -7,9 +7,10 @@ from app.models.patient import Patient
 from app.models.resource import PatientResourceRequirement, Resource, ResourceAllocation
 from app.models.staff import Doctor, Nurse
 from app.models.transfer import TransferRecommendation
+from app.models.user import User
 
 __all__ = [
     "Alert", "Ambulance", "Bed", "BedAllocationLog", "Doctor", "Hospital", "Nurse",
     "Patient", "PatientResourceRequirement", "Resource", "ResourceAllocation",
-    "TransferRecommendation",
+    "TransferRecommendation", "User",
 ]

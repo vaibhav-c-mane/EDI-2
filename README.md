@@ -286,3 +286,18 @@ cd .. && python research/run_all.py               # retrains the model and regen
 New pages: **Demand forecast** (`/prediction`) and **Research results** (`/research`).
 `/api/prediction` reads the history from the CSV dataset, so it works even before PostgreSQL is seeded.
 All results are simulation findings on synthetic data.
+
+## Login (End-Semester)
+
+Every API route now requires a login. `python -m app.init_db --reset --seed` creates the first admin
+from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env` (defaults `admin` / `admin123` for local demos;
+change them, and set a long random `SECRET_KEY`, before deploying). Roles: **admin** (also manages
+users via `POST /api/auth/users`), **staff** (read and change data), **viewer** (read only).
+Set `AUTH_ENABLED=false` only for local debugging.
+
+## Real-data model
+
+`data/real_italy_regional_hospital_daily.csv` holds official daily hospital occupancy of 21 Italian
+regions (Protezione Civile, CC-BY-4.0). `python research/real_data_censored_forecast.py` trains and
+evaluates the censoring-aware model on it (forward-chaining, ~4 minutes); the Demand forecast page
+shows its forecasts by default. Results: `docs/09_research_gaps_results.md`, section 9.6.

@@ -152,4 +152,86 @@ def research_results() -> dict:
     g5 = _read("gap5_metrics.json")
     if g5:
         out["gap5"] = {"total": g5["total"]}
+    real = _read("real_gap1_gap2_metrics.json")
+    if real:
+        rows = []
+        for q, sc in real["scenarios"].items():
+            for subset in ("all", "capped_days"):
+                d = sc["mean_over_folds"][subset]
+                rows.append({"capacity_quantile": float(q), "subset": subset, "n": d["n"],
+                             **{m: d[m]["MASE"] for m in ("persistence", "lgbm_occ", "tobit", "lgbm_tobit")}})
+        alerts = []
+        for k, e in real["gap2_alerts_q0.75"]["by_window"].items():
+            for name, r in (("Conformal, censoring-aware", e["lgbm_tobit"]["tau_0.5"]),
+                            ("Conformal, naive model", e["lgbm_occ"]["tau_0.5"]),
+                            ("Current fixed threshold", e["fixed_threshold_rule"])):
+                alerts.append({"window": k.replace("within_", "").replace("d", " d"), "method": name,
+                               "precision": r["precision"], "recall": r["recall"], "F1": r["F1"],
+                               "false_alarms": r["false_alarms"]})
+        g3r = _read("real_gap3_metrics.json")
+        out["real"] = {"gap3_total": g3r["total"] if g3r else None, "description": real["description"], "series": real["series"], "days": real["days"],
+                       "folds": real["folds"], "mase": rows, "alerts": alerts,
+                       "coverage": real["gap2_alerts_q0.75"]["coverage_90"]}
     return out
+
+
+# ---------------------------------------------------------------------------
+# Real-data model (Italian regional daily hospital occupancy, CC-BY-4.0)
+# ---------------------------------------------------------------------------
+REAL_DATA_PATH = ROOT / "data" / "real_italy_regional_hospital_daily.csv"
+REAL_NOTICE = ("Model trained on REAL official daily hospital occupancy of 21 Italian regions "
+               "(Protezione Civile, CC-BY-4.0, up to 2022-12-31). Capacity is a planning scenario "
+               "(75th percentile of each region's occupancy); forecasts are of demand vs that capacity.")
+
+
+@lru_cache(maxsize=1)
+def _real_bundle():
+    import pandas as pd
+
+    from app.ml.real_features import build
+    try:
+        models = joblib.load(ARTIFACTS / "real_italy_models.joblib")
+        residuals = json.loads((ARTIFACTS / "real_italy_residuals.json").read_text())
+        raw = pd.read_csv(REAL_DATA_PATH, parse_dates=["date"])
+    except FileNotFoundError as exc:
+        raise PredictionUnavailable(
+            f"Real-data artifacts missing ({exc.filename}). Run research/real_data_censored_forecast.py.") from exc
+    rows = build(raw, models["capacity_quantile"], require_target=False)
+    rows = rows[rows.date == rows.date.max()]
+    return models, residuals, rows
+
+
+def forecast_real() -> dict:
+    models, residuals, rows = _real_bundle()
+    m, X = models["models"], rows[models["features"]].values
+    cap, base = rows.cap.values, rows.u_t.values
+    rows = rows.assign(demand=(m["lgbm_tobit"].predict(X) + base) * cap,
+                       naive=(m["lgbm_occ"].predict(X) + base) * cap,
+                       sigma=m["tobit"].predict_sigma(rows[models["sigma_cols"]].values) * cap)
+    out = {}
+    for (rid, ward), g in rows.groupby(["region_id", "ward"]):
+        g = g.sort_values("h")
+        c = float(g.cap.iloc[0])
+        days, probs = [], []
+        for r in g.itertuples():
+            draws = r.demand + r.sigma * np.asarray(residuals.get(f"{ward}|{int(r.h)}", [0.0]))
+            p = float((draws > c + 0.5).mean())
+            lo, hi = np.quantile(draws, [0.10, 0.90])
+            probs.append(p)
+            days.append({"day": f"Day +{int(r.h)}", "date": r.target_date.date().isoformat(),
+                         "demand": round(float(r.demand), 1), "naive_occupancy_forecast": round(float(r.naive), 1),
+                         "interval_80": [round(float(max(lo, 0)), 1), round(float(hi), 1)], "p_shortage": round(p, 3)})
+        within = {str(k): {"probability": round(float(1 - np.prod(1 - np.array(probs[:k]))), 3), "tau": 0.5}
+                  for k in (1, 3, 7)}
+        for v in within.values():
+            v["alert"] = v["probability"] >= v["tau"]
+        h = out.setdefault(int(rid), {"hospital_id": int(rid), "hospital_name": g.region.iloc[0], "wards": {}})
+        h["wards"][ward] = {"capacity": int(c), "occupied_today": int(g.occ_obs_t.iloc[0]), "forecast": days,
+                            "p_shortage_within_days": within}
+    rep = _read("real_gap1_gap2_metrics.json") or {}
+    acc = rep.get("scenarios", {}).get("0.75", {}).get("mean_over_folds", {})
+    return {"is_demo": False, "dataset": "real_italy", "module": "Prediction Module - real-data model",
+            "notice": REAL_NOTICE, "model": "lgbm_tobit", "trained_on_days": f"2020-09-01 to {models['trained_until']}",
+            "data_as_of": rows.date.max().date().isoformat(), "horizon_days": 7, "hospitals": list(out.values()),
+            "test_accuracy": {k: {mm: v[mm]["MASE"] for mm in ("persistence", "lgbm_occ", "lgbm_tobit")}
+                              for k, v in acc.items() if k in ("all", "capped_days")}}
