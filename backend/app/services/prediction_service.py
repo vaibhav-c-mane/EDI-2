@@ -208,8 +208,8 @@ def _real_bundle():
     return models, residuals, rows, history
 
 
-def forecast_real() -> dict:
-    models, residuals, rows, history = _real_bundle()
+def _real_forecast_series(models, residuals, rows, history) -> dict:
+    """Run the real-data model on the latest feature rows and shape the per-series output."""
     m, X = models["models"], rows[models["features"]].values
     cap, base = rows.cap.values, rows.u_t.values
     rows = rows.assign(demand=(m["lgbm_tobit"].predict(X) + base) * cap,
@@ -226,8 +226,9 @@ def forecast_real() -> dict:
             lo, hi = np.quantile(draws, [0.10, 0.90])
             probs.append(p)
             days.append({"day": f"Day +{int(r.h)}", "date": r.target_date.date().isoformat(),
-                         "demand": round(float(r.demand), 1), "naive_occupancy_forecast": round(float(r.naive), 1),
-                         "interval_80": [round(float(max(lo, 0)), 1), round(float(hi), 1)], "p_shortage": round(p, 3)})
+                         "demand": round(float(max(r.demand, 0)), 1),
+                         "naive_occupancy_forecast": round(float(max(r.naive, 0)), 1),
+                         "interval_80": [round(float(max(lo, 0)), 1), round(float(max(hi, 0)), 1)], "p_shortage": round(p, 3)})
         within = {str(k): {"probability": round(float(1 - np.prod(1 - np.array(probs[:k]))), 3), "tau": 0.5}
                   for k in (1, 3, 7)}
         for v in within.values():
@@ -235,10 +236,97 @@ def forecast_real() -> dict:
         h = out.setdefault(int(rid), {"hospital_id": int(rid), "hospital_name": g.region.iloc[0], "wards": {}})
         h["wards"][ward] = {"capacity": int(c), "occupied_today": int(g.occ_obs_t.iloc[0]), "forecast": days,
                             "p_shortage_within_days": within, "history": history.get((int(rid), ward), [])}
+    return out
+
+
+def _real_accuracy() -> dict:
     rep = _read("real_gap1_gap2_metrics.json") or {}
     acc = rep.get("scenarios", {}).get("0.75", {}).get("mean_over_folds", {})
+    return {k: {mm: v[mm]["MASE"] for mm in ("persistence", "lgbm_occ", "lgbm_tobit")}
+            for k, v in acc.items() if k in ("all", "capped_days")}
+
+
+def forecast_real() -> dict:
+    models, residuals, rows, history = _real_bundle()
+    out = _real_forecast_series(models, residuals, rows, history)
     return {"is_demo": False, "dataset": "real_italy", "module": "Prediction Module - real-data model",
             "notice": REAL_NOTICE, "model": "lgbm_tobit", "trained_on_days": f"2020-09-01 to {models['trained_until']}",
             "data_as_of": rows.date.max().date().isoformat(), "horizon_days": 7, "hospitals": list(out.values()),
-            "test_accuracy": {k: {mm: v[mm]["MASE"] for mm in ("persistence", "lgbm_occ", "lgbm_tobit")}
-                              for k, v in acc.items() if k in ("all", "capped_days")}}
+            "test_accuracy": _real_accuracy()}
+
+
+# ---------------------------------------------------------------------------
+# The real-data model applied to the app's OWN hospitals (live PostgreSQL data)
+# ---------------------------------------------------------------------------
+LIVE_NOTICE = ("Forecast for the hospitals in this app, made by the model trained on REAL Italian hospital "
+               "occupancy. Input = the daily bed census of the app database: today's row is read live from the "
+               "beds and patients tables (demand = occupied beds + waiting patients), capacity = in-service beds. "
+               "The model uses only scale-free inputs (bed utilisation, its lags, growth of new arrivals, calendar), "
+               "so it transfers from regions to single hospitals; new arrivals stand in for the new-case counts "
+               "it was trained with.")
+
+
+def _real_models():
+    models, residuals, _, _ = _real_bundle()
+    return models, residuals
+
+
+def forecast_live(db) -> dict:
+    """Run the real-data model on the daily census of the app's own hospitals."""
+    import pandas as pd
+    from sqlalchemy import select
+
+    from app.ml.real_features import build
+    from app.models import DailyCensus, Hospital
+    from app.services.census_service import ensure_history, record_today, today
+
+    models, residuals = _real_models()
+    record_today(db)
+    seeded_added = ensure_history(db)
+    names = dict(db.execute(select(Hospital.id, Hospital.name)).all())
+    recs = db.scalars(select(DailyCensus).order_by(DailyCensus.hospital_id, DailyCensus.census_date)).all()
+    if not recs:
+        raise PredictionUnavailable("No hospitals in the database yet. Add a hospital and beds first.")
+    df = pd.DataFrame([{
+        "region_id": r.hospital_id, "region": names.get(r.hospital_id, f"Hospital {r.hospital_id}"),
+        "date": pd.Timestamp(r.census_date), "source": r.source,
+        "general_ward_occupied": r.general_occupied + r.general_waiting,
+        "icu_occupied": r.icu_occupied + r.icu_waiting, "new_cases": r.new_arrivals,
+        "general_capacity": r.general_capacity, "icu_capacity": r.icu_capacity,
+    } for r in recs])
+    end = pd.Timestamp(today())
+    frames, caps = [], {}
+    for hid, g in df.groupby("region_id"):
+        g = g.set_index("date").sort_index()
+        g = g[~g.index.duplicated(keep="last")].reindex(pd.date_range(g.index.min(), end, freq="D")).ffill()
+        g.index.name = "date"
+        g = g.reset_index()
+        last = g.iloc[-1]
+        if last.general_capacity <= 0 and last.icu_capacity <= 0:
+            continue
+        caps[hid] = {"general": max(1, int(last.general_capacity)), "icu": max(1, int(last.icu_capacity))}
+        frames.append(g)
+    raw = pd.concat(frames, ignore_index=True)
+    raw["region_id"] = raw.region_id.astype(int)
+    rows = build(raw, models["capacity_quantile"], require_target=False, caps_by_series=caps)
+    rows = rows[rows.date == end]
+    if rows.empty:
+        raise PredictionUnavailable("Not enough daily census history yet (needs at least 21 days).")
+    recent = raw[raw.date > end - pd.Timedelta(days=60)]
+    history = {}
+    for r in recent.itertuples():
+        for ward, col in (("general", "general_ward_occupied"), ("icu", "icu_occupied")):
+            history.setdefault((int(r.region_id), ward), []).append(
+                {"date": r.date.date().isoformat(), "occupied": int(getattr(r, col)), "source": r.source})
+    out = _real_forecast_series(models, residuals, rows, history)
+    live_days = int((df.source == "live").groupby(df.date).any().sum())
+    first_live = df[df.source == "live"].date.min()
+    return {"is_demo": False, "dataset": "live", "module": "Prediction Module - real-data model on live app data",
+            "notice": LIVE_NOTICE, "model": "lgbm_tobit (trained on real Italian data)",
+            "trained_on_days": f"2020-09-01 to {models['trained_until']}",
+            "data_as_of": end.date().isoformat(), "horizon_days": 7, "hospitals": list(out.values()),
+            "census": {"live_days": live_days,
+                       "first_live_date": first_live.date().isoformat() if pd.notna(first_live) else None,
+                       "seeded_days": int((df.source == "seeded").groupby(df.date).any().sum()),
+                       "seeded_rows_added_now": seeded_added},
+            "test_accuracy": _real_accuracy()}

@@ -37,7 +37,7 @@ B.Tech EDI project. Forecasting and alerts are trained and validated on **real**
 - Full-ward days: Green Valley general ward 182/600, CityCare ICU 141/600.
 - **Time split everywhere (never shuffled):** train days 1-420, validation 421-510, test 511-600.
 
-## 4. Models trained (gap 1; served at `/api/prediction/real` and `/api/prediction`)
+## 4. Models trained (gap 1; served at `/api/prediction/live`, `/api/prediction/real` and `/api/prediction`)
 - **Real-data model features (21):** capped utilisation today and lags 1/2/3/6, 7- and 14-day means, ward-full flag, share of full days in last 7, length of the current full streak, other ward's utilisation, real new-case growth over 7 and 14 days and case level vs 90-day mean, ICU flag, log capacity, horizon, target weekday/month (sin/cos). Target is modelled as utilisation (beds / capacity), so one model serves regions of very different size.
 - **Synthetic-data model features (33):** listed below.
 - **Target:** bed demand 1-7 days ahead, general and ICU, for each hospital (one pooled model, 10 series).
@@ -90,7 +90,7 @@ Still true (say these honestly):
 - **What is a boomerang transfer?** A transferred patient lands at a hospital that becomes full again and must be moved again.
 - **What is soft reservation?** The router subtracts patients it has already sent but that are not yet visible in the (stale) bed count.
 - **What is stranded capacity?** Resources given to a patient who cannot be treated because another item of the bundle is missing (e.g. ICU bed but no ventilator).
-- **Is the model used live?** Yes: `/api/prediction/real` serves the model trained on real Italian data and `/api/prediction` the one for the demo hospitals; page "Demand forecast" has a dataset switch.
+- **Is the model used live?** Yes. `/api/prediction/live` (the default on the "Demand forecast" page) runs the model trained on real Italian data on the app's OWN hospitals: a `daily_census` table stores one row per hospital per day (demand = occupied beds + waiting patients, capacity = in-service beds, new arrivals), today's row is snapshotted live from the beds and patients tables on each request, and missing earlier days are back-filled once from the synthetic operations file (marked `seeded`, level-matched to today). The model's inputs are scale-free (utilisation, lags, arrival growth, calendar), which is why a region-level model can be applied to a single hospital; new arrivals stand in for new COVID cases. Adding or admitting patients changes the forecast immediately. `/api/prediction/real` still shows the Italian regions and `/api/prediction` the synthetic-data model.
 - **Which real dataset and why?** Official daily regional occupancy from Italy's Civil Protection (public, daily, CC-BY-4.0). The U.S. HHS file is weekly and was not reachable from our build environment.
 - **How did you test censoring on real data if capacity is unknown?** We impose a capacity, hide everything above it from the model, and score against the real occupancy (semi-synthetic censoring), at three capacity levels.
 - **How is login secured?** Passwords are salted PBKDF2-SHA256 hashes; the API issues signed tokens that expire; every route checks the token; viewer accounts cannot change data.

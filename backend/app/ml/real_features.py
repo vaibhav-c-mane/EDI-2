@@ -20,12 +20,17 @@ FEATURES = ["u_t", "u_lag1", "u_lag2", "u_lag3", "u_lag6", "u_ma7", "u_ma14", "c
 SIGMA_COLS = ["log_cap", "is_icu"]
 
 
-def build(raw: pd.DataFrame, q: float, require_target: bool = True) -> pd.DataFrame:
+def build(raw: pd.DataFrame, q: float, require_target: bool = True, caps_by_series: dict | None = None) -> pd.DataFrame:
+    """caps_by_series optionally maps region_id -> {"general": beds, "icu": beds}: the real bed
+    capacity (used for the app's own hospitals). Without it the q-quantile scenario is imposed."""
     rows = []
     for rid, g in raw.groupby("region_id"):
         g = g.sort_values("date").reset_index(drop=True)
         cases7 = g.new_cases.rolling(7).mean()
-        caps = {w: max(2.0, float(np.ceil(g[c].quantile(q)))) for w, c in WARDS.items()}
+        if caps_by_series is not None:
+            caps = {w: max(2.0, float(caps_by_series[rid][w])) for w in WARDS}
+        else:
+            caps = {w: max(2.0, float(np.ceil(g[c].quantile(q)))) for w, c in WARDS.items()}
         obs = {w: np.minimum(g[c].values, caps[w]) for w, c in WARDS.items()}
         for ward, col in WARDS.items():
             cap, D = caps[ward], g[col].astype(float).values

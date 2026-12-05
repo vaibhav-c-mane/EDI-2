@@ -24,6 +24,17 @@ app = FastAPI(
     ),
 )
 
+@app.on_event("startup")
+def create_new_tables() -> None:
+    """Create tables added after the first install (e.g. daily_census) without touching data."""
+    try:
+        import app.models  # noqa: F401
+        from app.database import Base, engine
+        Base.metadata.create_all(bind=engine, checkfirst=True)
+    except Exception as exc:  # database down: the per-request handlers report it
+        print(f"[startup] could not create missing tables: {exc}")
+
+
 # Paths reachable without logging in.
 PUBLIC_PATHS = {"/api/health", "/api/auth/login"}
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
