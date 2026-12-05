@@ -198,11 +198,18 @@ def _real_bundle():
             f"Real-data artifacts missing ({exc.filename}). Run research/real_data_censored_forecast.py.") from exc
     rows = build(raw, models["capacity_quantile"], require_target=False)
     rows = rows[rows.date == rows.date.max()]
-    return models, residuals, rows
+    # last 60 days of REAL recorded occupancy per region and ward (for the history line)
+    recent = raw[raw.date > raw.date.max() - pd.Timedelta(days=60)]
+    history = {}
+    for r in recent.itertuples():
+        for ward, col in (("general", "general_ward_occupied"), ("icu", "icu_occupied")):
+            history.setdefault((int(r.region_id), ward), []).append(
+                {"date": r.date.date().isoformat(), "occupied": int(getattr(r, col))})
+    return models, residuals, rows, history
 
 
 def forecast_real() -> dict:
-    models, residuals, rows = _real_bundle()
+    models, residuals, rows, history = _real_bundle()
     m, X = models["models"], rows[models["features"]].values
     cap, base = rows.cap.values, rows.u_t.values
     rows = rows.assign(demand=(m["lgbm_tobit"].predict(X) + base) * cap,
@@ -227,7 +234,7 @@ def forecast_real() -> dict:
             v["alert"] = v["probability"] >= v["tau"]
         h = out.setdefault(int(rid), {"hospital_id": int(rid), "hospital_name": g.region.iloc[0], "wards": {}})
         h["wards"][ward] = {"capacity": int(c), "occupied_today": int(g.occ_obs_t.iloc[0]), "forecast": days,
-                            "p_shortage_within_days": within}
+                            "p_shortage_within_days": within, "history": history.get((int(rid), ward), [])}
     rep = _read("real_gap1_gap2_metrics.json") or {}
     acc = rep.get("scenarios", {}).get("0.75", {}).get("mean_over_folds", {})
     return {"is_demo": False, "dataset": "real_italy", "module": "Prediction Module - real-data model",
