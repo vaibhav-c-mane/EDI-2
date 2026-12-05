@@ -11,7 +11,9 @@ import sys
 from sqlalchemy.exc import OperationalError
 
 import app.models  # noqa: F401  (registers all tables on Base.metadata)
+from app.config import settings
 from app.database import Base, SessionLocal, engine
+from app.routers.auth import ensure_admin
 from app.seed import seed_database
 
 
@@ -38,6 +40,11 @@ def main() -> None:
     print("Creating tables ...")
     Base.metadata.create_all(bind=engine)
     print(f"Tables ready: {', '.join(sorted(Base.metadata.tables))}")
+
+    with SessionLocal() as db:
+        if ensure_admin(db, settings.ADMIN_USERNAME, settings.ADMIN_PASSWORD):
+            print(f"Created admin login '{settings.ADMIN_USERNAME}' (password from ADMIN_PASSWORD; "
+                  "default 'admin123' - change it before going public).")
 
     if args.seed:
         print("Seeding fictional demo data ...")

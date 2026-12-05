@@ -15,9 +15,15 @@ import Reports from './pages/Reports.jsx';
 import Prediction from './pages/Prediction.jsx';
 import ResearchResults from './pages/ResearchResults.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Login from './pages/Login.jsx';
+import { useAuth } from './context/AuthContext.jsx';
+import { AppDataProvider } from './context/AppDataContext.jsx';
 
 export default function App() {
+  const { token } = useAuth();
+  if (!token) return <Login />;
   return (
+    <AppDataProvider>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
@@ -37,5 +43,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </AppDataProvider>
   );
 }

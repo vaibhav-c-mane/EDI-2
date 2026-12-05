@@ -92,7 +92,11 @@ export const api = {
     decide: (id, body) => patch(`/coordination/recommendations/${id}`, body),
   },
   reports: { summary: () => get('/reports/summary') },
-  exportUrl: (dataset) => `${API_BASE}/reports/export/${dataset}`,
+  exportUrl: (dataset) => {
+    let token = '';
+    try { token = JSON.parse(localStorage.getItem('hra_auth'))?.token || ''; } catch { /* ignore */ }
+    return `${API_BASE}/reports/export/${dataset}?token=${encodeURIComponent(token)}`;
+  },
   prediction: () => get('/prediction'),
   predictionReal: () => get('/prediction/real'),
   research: () => get('/prediction/research'),

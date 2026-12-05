@@ -10,9 +10,10 @@ from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from app.config import settings
 from app.exceptions import ServiceError
 from app.routers import (
-    alerts, ambulances, beds, coordination, dashboard, hospitals, meta, patients, prediction,
+    alerts, ambulances, auth, beds, coordination, dashboard, hospitals, meta, patients, prediction,
     reports, resources, staff,
 )
+from app.security import decode_token
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -22,6 +23,30 @@ app = FastAPI(
         "censoring-aware demand model trained on the synthetic daily dataset (see research/)."
     ),
 )
+
+# Paths reachable without logging in.
+PUBLIC_PATHS = {"/api/health", "/api/auth/login"}
+READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    """Every /api route needs a valid token; viewers may only read. Registered BEFORE the
+    CORS middleware so that CORS headers are also added to 401/403 responses."""
+    path = request.url.path
+    if (not settings.AUTH_ENABLED or request.method == "OPTIONS" or not path.startswith("/api")
+            or path in PUBLIC_PATHS):
+        return await call_next(request)
+    header = request.headers.get("authorization", "")
+    token = header[7:] if header.lower().startswith("bearer ") else request.query_params.get("token", "")
+    payload = decode_token(token) if token else None
+    if payload is None:
+        return JSONResponse(status_code=401, content={"detail": "Please log in (missing or expired token)."})
+    if payload.get("role") == "viewer" and request.method not in READ_METHODS:
+        return JSONResponse(status_code=403, content={"detail": "Viewer accounts cannot change data."})
+    request.state.user = payload
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -58,7 +83,7 @@ async def schema_missing_handler(_: Request, exc: ProgrammingError):
     })
 
 
-for module in (meta, dashboard, hospitals, patients, beds, staff, ambulances, resources, alerts,
+for module in (auth, meta, dashboard, hospitals, patients, beds, staff, ambulances, resources, alerts,
                coordination, reports, prediction):
     app.include_router(module.router)
 
