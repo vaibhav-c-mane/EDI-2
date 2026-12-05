@@ -130,8 +130,8 @@ function DashboardBody({ data }) {
               <Legend />
               <Bar dataKey="active_patients" name="Active patients" fill={C.icuOccupied} />
               <Bar dataKey="available_beds" name="Free beds" fill={C.available} />
-              <Bar dataKey="available_doctors" name="Doctors free" fill={C.primary} />
-              <Bar dataKey="available_nurses" name="Nurses free" fill={C.icuAvailable} />
+              <Bar dataKey="available_doctors" name="Doctors free" fill={C.occupied} />
+              <Bar dataKey="available_nurses" name="Nurses free" fill={C.sage} />
               <Bar dataKey="available_ambulances" name="Ambulances free" fill={C.warn} />
             </BarChart>
           </ResponsiveContainer>
