@@ -11,17 +11,19 @@ const axis = { tick: { fontSize: 12, fill: C.axis } };
 const pct = (p) => `${Math.round(p * 100)}%`;
 
 function WardChart({ ward, label }) {
-  const rows = ward.forecast.map((d) => ({
-    day: d.day, demand: d.demand, naive: d.naive_occupancy_forecast, band: d.interval_80,
-  }));
+  const hist = (ward.history || []).map((d) => ({ day: d.date.slice(5), recorded: d.occupied }));
+  const rows = [...hist, ...ward.forecast.map((d) => ({
+    day: hist.length ? d.date.slice(5) : d.day, demand: d.demand, naive: d.naive_occupancy_forecast, band: d.interval_80,
+  }))];
   return (
     <Panel title={`${label} beds: forecast demand vs capacity (${ward.capacity})`}
-      description={`Occupied today: ${ward.occupied_today}/${ward.capacity}. Shaded band = 80% conformal interval.`}>
+      description={`Occupied today: ${ward.occupied_today}/${ward.capacity}. ${hist.length ? 'Dark line = last 60 days of recorded occupancy; then the 7-day forecast. ' : ''}Shaded band = 80% conformal interval.`}>
       <div className="chart-box">
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 12, right: 12, left: -12, bottom: 0 }}>
             <CartesianGrid stroke={C.grid} vertical={false} />
             <XAxis dataKey="day" {...axis} /><YAxis {...axis} allowDecimals={false} /><Tooltip /><Legend />
+            {hist.length > 0 && <Line dataKey="recorded" name="Recorded occupancy (real data)" stroke={C.icuOccupied} strokeWidth={1.5} dot={false} />}
             <Area dataKey="band" name="80% interval" stroke="none" fill={C.icuAvailable} fillOpacity={0.3} />
             <Line dataKey="demand" name="Demand (censoring-aware)" stroke={C.occupied} strokeWidth={2} />
             <Line dataKey="naive" name="Naive (occupancy-trained)" stroke={C.axis} strokeDasharray="5 4" />
