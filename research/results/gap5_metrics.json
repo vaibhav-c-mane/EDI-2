@@ -109,6 +109,46 @@
       "stranded_share": 0.0,
       "fully_served_rate": 0.6442,
       "critical_served_rate": 0.7938
+    },
+    {
+      "policy": "ip_bundle_network_penalty2",
+      "weighted_served": 2701,
+      "patients": 1557,
+      "fully_served": 724,
+      "allocated_units": 2865,
+      "stranded_units": 0,
+      "transfers": 161,
+      "served_Critical": 204,
+      "total_Critical": 257,
+      "served_Severe": 109,
+      "total_Severe": 207,
+      "served_Moderate": 222,
+      "total_Moderate": 553,
+      "served_Mild": 189,
+      "total_Mild": 540,
+      "stranded_share": 0.0,
+      "fully_served_rate": 0.465,
+      "critical_served_rate": 0.7938
+    },
+    {
+      "policy": "ip_bundle_network_penalty4",
+      "weighted_served": 2435,
+      "patients": 1557,
+      "fully_served": 668,
+      "allocated_units": 2551,
+      "stranded_units": 0,
+      "transfers": 93,
+      "served_Critical": 195,
+      "total_Critical": 257,
+      "served_Severe": 60,
+      "total_Severe": 207,
+      "served_Moderate": 222,
+      "total_Moderate": 553,
+      "served_Mild": 191,
+      "total_Mild": 540,
+      "stranded_share": 0.0,
+      "fully_served_rate": 0.429,
+      "critical_served_rate": 0.7588
     }
   ]
 }

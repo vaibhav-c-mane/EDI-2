@@ -134,7 +134,7 @@ def greedy_bundle(hospitals):
     return evaluate(pats, given, [pats[p][0] for p in range(len(pats))])
 
 
-def ip_bundle(hospitals, network):
+def ip_bundle(hospitals, network, transfer_penalty=0.0):
     pats = flatten(hospitals)
     n = len(hospitals)
     if not pats:
@@ -154,7 +154,8 @@ def ip_bundle(hospitals, network):
                     amb[p, j, a] = pulp.LpVariable(f"a_{p}_{j}_{a}", cat="Binary")
                 prob += amb[p, j, h] + amb[p, j, j] == x[p, j]
     prob += (pulp.lpSum(WEIGHT[pats[p][1]] * v for (p, j), v in x.items())
-             - pulp.lpSum(0.001 * DIST[pats[p][0], j] * v for (p, j), v in x.items()))
+             - pulp.lpSum(0.001 * DIST[pats[p][0], j] * v for (p, j), v in x.items())
+             - pulp.lpSum(transfer_penalty * v for (p, j), v in x.items() if j != pats[p][0]))
     for p in range(len(pats)):
         prob += pulp.lpSum(v for (q, j), v in x.items() if q == p) <= 1
     for j in range(n):
@@ -176,7 +177,10 @@ def ip_bundle(hospitals, network):
 
 
 POLICIES = {"current_sequential": current_sequential, "greedy_bundle": greedy_bundle,
-            "ip_bundle_local": lambda hs: ip_bundle(hs, False), "ip_bundle_network": lambda hs: ip_bundle(hs, True)}
+            "ip_bundle_local": lambda hs: ip_bundle(hs, False), "ip_bundle_network": lambda hs: ip_bundle(hs, True),
+            # transfer-risk sensitivity: a transfer costs as much as serving a Moderate (2) / Severe (4) patient
+            "ip_bundle_network_penalty2": lambda hs: ip_bundle(hs, True, 2.5),
+            "ip_bundle_network_penalty4": lambda hs: ip_bundle(hs, True, 4.5)}
 
 
 def main():

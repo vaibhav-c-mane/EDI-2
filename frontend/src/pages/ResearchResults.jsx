@@ -22,6 +22,8 @@ const POLICY_LABEL = {
   mip_oracle: 'MIP 3-day, perfect forecast (bound)', current_sequential: 'One-at-a-time (current)',
   greedy_bundle: 'Whole bundle, greedy, local', ip_bundle_local: 'Whole bundle, IP, local',
   ip_bundle_network: 'Whole bundle, IP, network + ambulance',
+  ip_bundle_network_penalty2: 'Network IP, transfer cost 2.5',
+  ip_bundle_network_penalty4: 'Network IP, transfer cost 4.5',
 };
 
 function Table({ head, rows }) {
@@ -124,6 +126,11 @@ function RealData({ g }) {
       <h3 style={{ margin: '14px 0 6px' }}>Shortage alerts (capacity at 75th percentile)</h3>
       <Table head={['Window', 'Method', 'Precision', 'Recall', 'F1', 'False alarms']}
         rows={g.alerts.map((r) => [r.window, r.method, f3(r.precision), f3(r.recall), f3(r.F1), r.false_alarms])} />
+      {g.gap3_total && (<>
+        <h3 style={{ margin: '14px 0 6px' }}>Gap 3 on real data: transfers between regions (all three test blocks)</h3>
+        <Table head={['Policy', 'Transfers', 'Boomerangs', 'Boomerang rate', 'km']}
+          rows={g.gap3_total.map((r) => [POLICY_LABEL[r.policy] || r.policy, r.transfers, r.boomerangs, pct(r.boomerang_rate), Math.round(r.km).toLocaleString()])} />
+      </>)}
       <p className="small muted">90% interval coverage, adaptive conformal vs static: {g.coverage.map((c) => `${c.fold} ${pct(c.aci)} vs ${pct(c.static)}`).join('; ')}.</p>
     </Panel>
   );

@@ -168,7 +168,8 @@ def research_results() -> dict:
                 alerts.append({"window": k.replace("within_", "").replace("d", " d"), "method": name,
                                "precision": r["precision"], "recall": r["recall"], "F1": r["F1"],
                                "false_alarms": r["false_alarms"]})
-        out["real"] = {"description": real["description"], "series": real["series"], "days": real["days"],
+        g3r = _read("real_gap3_metrics.json")
+        out["real"] = {"gap3_total": g3r["total"] if g3r else None, "description": real["description"], "series": real["series"], "days": real["days"],
                        "folds": real["folds"], "mase": rows, "alerts": alerts,
                        "coverage": real["gap2_alerts_q0.75"]["coverage_90"]}
     return out

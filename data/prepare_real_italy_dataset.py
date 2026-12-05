@@ -47,6 +47,8 @@ def main():
     out = out.drop(columns="region_code").sort_values(["region_id", "date"])
     out["deaths_new"] = out.groupby("region_id").deaths_cum.diff().clip(lower=0)
     out.to_csv(OUT, index=False)
+    xy = d.groupby("denominazione_regione")[["lat", "long"]].first().reset_index()
+    xy.rename(columns={"denominazione_regione": "region"}).to_csv(OUT.parent / "real_italy_region_coordinates.csv", index=False)
     print(f"saved {OUT} rows={len(out)} regions={out.region_id.nunique()} days={out.date.nunique()}")
 
 
