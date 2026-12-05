@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import Sidebar from './Sidebar.jsx';
+import TopNav from './TopNav.jsx';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { API_BASE } from '../api/client.js';
 
@@ -17,12 +17,8 @@ export default function Layout() {
 
   return (
     <div className="app">
-      <Sidebar open={open} />
+      <TopNav open={open} onToggle={() => setOpen((o) => !o)} />
       <div className="main">
-        <div className="mobile-bar">
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu">Menu</button>
-          <strong>Healthcare Resource Allocation</strong>
-        </div>
         <main className="content">
           {backendOk === false && (
             <div className="notice danger" style={{ marginBottom: 16 }}>
