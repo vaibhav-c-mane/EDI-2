@@ -36,7 +36,7 @@ function WardChart({ ward, label }) {
 function RiskTable({ hospitals }) {
   return (
     <Panel title="Shortage risk: P(demand > capacity) within 1 / 3 / 7 days"
-      description="Alert when the probability reaches the threshold tuned on validation data (Research gap 2)." flush>
+      description="Alert when the probability reaches the calibrated threshold (Research gap 2)." flush>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>Hospital / region</th><th>Ward</th><th>Occupied today</th><th>1 day</th><th>3 days</th><th>7 days</th></tr></thead>

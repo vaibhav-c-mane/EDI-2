@@ -4,8 +4,8 @@ The app already reads every address from environment variables, so deploying nee
 changes. You need three free accounts, which you create yourself: **Neon** (PostgreSQL),
 **Render** (backend) and **Vercel** (frontend). Free-tier limits change often; check each site.
 
-> Before making the app public, remember there is no login yet: anyone with the link can change
-> demo data. Re-seed before a demo if needed.
+> The app has a login. On Render, `SECRET_KEY` is generated automatically; set `ADMIN_PASSWORD`
+> yourself, and run the init step below with the same `ADMIN_PASSWORD` so the first admin gets it.
 
 ## 1. Database: Neon
 1. Create a project at neon.tech and copy the connection string.
@@ -15,6 +15,7 @@ changes. You need three free accounts, which you create yourself: **Neon** (Post
    ```bash
    cd backend
    set DATABASE_URL=<the string above>        # PowerShell: $env:DATABASE_URL="<...>"
+   set ADMIN_PASSWORD=<a strong password>       # PowerShell: $env:ADMIN_PASSWORD="<...>"
    python -m app.init_db --reset --seed
    ```
 
