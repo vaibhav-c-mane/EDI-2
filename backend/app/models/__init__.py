@@ -2,6 +2,7 @@
 from app.models.alert import Alert
 from app.models.ambulance import Ambulance
 from app.models.bed import Bed, BedAllocationLog
+from app.models.census import DailyCensus
 from app.models.hospital import Hospital
 from app.models.patient import Patient
 from app.models.resource import PatientResourceRequirement, Resource, ResourceAllocation
@@ -10,7 +11,7 @@ from app.models.transfer import TransferRecommendation
 from app.models.user import User
 
 __all__ = [
-    "Alert", "Ambulance", "Bed", "BedAllocationLog", "Doctor", "Hospital", "Nurse",
+    "Alert", "Ambulance", "Bed", "BedAllocationLog", "DailyCensus", "Doctor", "Hospital", "Nurse",
     "Patient", "PatientResourceRequirement", "Resource", "ResourceAllocation",
     "TransferRecommendation", "User",
 ]

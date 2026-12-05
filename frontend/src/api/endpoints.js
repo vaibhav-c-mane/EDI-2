@@ -99,5 +99,6 @@ export const api = {
   },
   prediction: () => get('/prediction'),
   predictionReal: () => get('/prediction/real'),
+  predictionLive: () => get('/prediction/live'),
   research: () => get('/prediction/research'),
 };
