@@ -228,7 +228,8 @@ def _real_forecast_series(models, residuals, rows, history) -> dict:
             days.append({"day": f"Day +{int(r.h)}", "date": r.target_date.date().isoformat(),
                          "demand": round(float(max(r.demand, 0)), 1),
                          "naive_occupancy_forecast": round(float(max(r.naive, 0)), 1),
-                         "interval_80": [round(float(max(lo, 0)), 1), round(float(max(hi, 0)), 1)], "p_shortage": round(p, 3)})
+                         "interval_80": [round(float(max(lo, 0)), 1), round(float(max(hi, 0)), 1)], "p_shortage": round(p, 3),
+                         "sigma": round(float(r.sigma), 3)})
         within = {str(k): {"probability": round(float(1 - np.prod(1 - np.array(probs[:k]))), 3), "tau": 0.5}
                   for k in (1, 3, 7)}
         for v in within.values():

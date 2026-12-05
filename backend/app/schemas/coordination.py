@@ -18,6 +18,8 @@ class CandidateOut(BaseModel):
     score: float
     score_breakdown: dict
     reasons: list[str]
+    boomerang_risk: Optional[float] = None
+    lookahead_days: list[dict] = []
 
 
 class NeedOut(BaseModel):
