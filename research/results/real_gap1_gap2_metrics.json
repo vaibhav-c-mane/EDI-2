@@ -1,0 +1,906 @@
+{
+  "description": "Real-data validation (Italian regional daily hospital occupancy, CC-BY-4.0). Capacity is an imposed scenario; models see only capped occupancy + cases.",
+  "series": 42,
+  "days": 852,
+  "folds": [
+    "2021H2",
+    "2022H1",
+    "2022H2"
+  ],
+  "scenarios": {
+    "0.6": {
+      "capacity_quantile": 0.6,
+      "censored_share_test": 0.2452,
+      "by_fold": {
+        "2021H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 1.0998,
+              "bias": -7.245
+            },
+            "lgbm_occ": {
+              "MASE": 1.5639,
+              "bias": 11.5111
+            },
+            "tobit": {
+              "MASE": 1.6648,
+              "bias": 3.7067
+            },
+            "lgbm_tobit": {
+              "MASE": 1.4431,
+              "bias": 14.2465
+            }
+          },
+          "capped_days": {
+            "n": 7207,
+            "persistence": {
+              "MASE": 3.7604,
+              "bias": -25.5699
+            },
+            "lgbm_occ": {
+              "MASE": 3.7111,
+              "bias": -24.1732
+            },
+            "tobit": {
+              "MASE": 2.1894,
+              "bias": 1.8037
+            },
+            "lgbm_tobit": {
+              "MASE": 2.0129,
+              "bias": -1.2526
+            }
+          },
+          "over_capacity_days": {
+            "n": 5907,
+            "persistence": {
+              "MASE": 4.4345,
+              "bias": -30.6956
+            },
+            "lgbm_occ": {
+              "MASE": 4.3877,
+              "bias": -29.1989
+            },
+            "tobit": {
+              "MASE": 2.4269,
+              "bias": 1.4895
+            },
+            "lgbm_tobit": {
+              "MASE": 2.2659,
+              "bias": -2.0986
+            }
+          }
+        },
+        "2022H1": {
+          "all": {
+            "n": 51156,
+            "persistence": {
+              "MASE": 5.9414,
+              "bias": -63.5521
+            },
+            "lgbm_occ": {
+              "MASE": 5.945,
+              "bias": -67.4605
+            },
+            "tobit": {
+              "MASE": 4.8495,
+              "bias": -45.8094
+            },
+            "lgbm_tobit": {
+              "MASE": 4.7704,
+              "bias": -46.3784
+            }
+          },
+          "capped_days": {
+            "n": 23701,
+            "persistence": {
+              "MASE": 11.3696,
+              "bias": -142.6055
+            },
+            "lgbm_occ": {
+              "MASE": 11.4677,
+              "bias": -143.6842
+            },
+            "tobit": {
+              "MASE": 8.5183,
+              "bias": -100.4372
+            },
+            "lgbm_tobit": {
+              "MASE": 8.231,
+              "bias": -102.9612
+            }
+          },
+          "over_capacity_days": {
+            "n": 22086,
+            "persistence": {
+              "MASE": 12.1587,
+              "bias": -152.9549
+            },
+            "lgbm_occ": {
+              "MASE": 12.2574,
+              "bias": -154.067
+            },
+            "tobit": {
+              "MASE": 9.0298,
+              "bias": -107.9063
+            },
+            "lgbm_tobit": {
+              "MASE": 8.6968,
+              "bias": -110.6832
+            }
+          }
+        },
+        "2022H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 1.7293,
+              "bias": -8.7036
+            },
+            "lgbm_occ": {
+              "MASE": 1.6593,
+              "bias": -10.4636
+            },
+            "tobit": {
+              "MASE": 1.5485,
+              "bias": -6.2206
+            },
+            "lgbm_tobit": {
+              "MASE": 1.4078,
+              "bias": -4.6641
+            }
+          },
+          "capped_days": {
+            "n": 7154,
+            "persistence": {
+              "MASE": 4.8087,
+              "bias": -65.8242
+            },
+            "lgbm_occ": {
+              "MASE": 5.1307,
+              "bias": -69.9893
+            },
+            "tobit": {
+              "MASE": 3.1541,
+              "bias": -31.1383
+            },
+            "lgbm_tobit": {
+              "MASE": 2.9815,
+              "bias": -31.5779
+            }
+          },
+          "over_capacity_days": {
+            "n": 6195,
+            "persistence": {
+              "MASE": 5.3592,
+              "bias": -75.8018
+            },
+            "lgbm_occ": {
+              "MASE": 5.7135,
+              "bias": -80.5164
+            },
+            "tobit": {
+              "MASE": 3.3868,
+              "bias": -35.979
+            },
+            "lgbm_tobit": {
+              "MASE": 3.2257,
+              "bias": -36.3572
+            }
+          }
+        }
+      },
+      "mean_over_folds": {
+        "all": {
+          "persistence": {
+            "MASE": 2.9235,
+            "bias": -26.5002
+          },
+          "lgbm_occ": {
+            "MASE": 3.0561,
+            "bias": -22.1377
+          },
+          "tobit": {
+            "MASE": 2.6876,
+            "bias": -16.1078
+          },
+          "lgbm_tobit": {
+            "MASE": 2.5405,
+            "bias": -12.2653
+          },
+          "n": 155232
+        },
+        "capped_days": {
+          "persistence": {
+            "MASE": 6.6463,
+            "bias": -77.9998
+          },
+          "lgbm_occ": {
+            "MASE": 6.7698,
+            "bias": -79.2822
+          },
+          "tobit": {
+            "MASE": 4.6206,
+            "bias": -43.2573
+          },
+          "lgbm_tobit": {
+            "MASE": 4.4084,
+            "bias": -45.2639
+          },
+          "n": 38062
+        },
+        "over_capacity_days": {
+          "persistence": {
+            "MASE": 7.3175,
+            "bias": -86.4841
+          },
+          "lgbm_occ": {
+            "MASE": 7.4529,
+            "bias": -87.9275
+          },
+          "tobit": {
+            "MASE": 4.9478,
+            "bias": -47.4653
+          },
+          "lgbm_tobit": {
+            "MASE": 4.7295,
+            "bias": -49.713
+          },
+          "n": 34188
+        }
+      }
+    },
+    "0.75": {
+      "capacity_quantile": 0.75,
+      "censored_share_test": 0.0714,
+      "by_fold": {
+        "2021H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 0.7929,
+              "bias": -5.0353
+            },
+            "lgbm_occ": {
+              "MASE": 1.4215,
+              "bias": 19.7109
+            },
+            "tobit": {
+              "MASE": 1.7439,
+              "bias": 2.7448
+            },
+            "lgbm_tobit": {
+              "MASE": 1.355,
+              "bias": 16.3408
+            }
+          },
+          "capped_days": {
+            "n": 607,
+            "persistence": {
+              "MASE": 2.8365,
+              "bias": -18.6211
+            },
+            "lgbm_occ": {
+              "MASE": 2.5123,
+              "bias": -15.9145
+            },
+            "tobit": {
+              "MASE": 1.7421,
+              "bias": 16.7006
+            },
+            "lgbm_tobit": {
+              "MASE": 1.4886,
+              "bias": 10.2231
+            }
+          },
+          "over_capacity_days": {
+            "n": 442,
+            "persistence": {
+              "MASE": 3.4601,
+              "bias": -24.7919
+            },
+            "lgbm_occ": {
+              "MASE": 3.1551,
+              "bias": -21.3845
+            },
+            "tobit": {
+              "MASE": 1.8876,
+              "bias": 22.2565
+            },
+            "lgbm_tobit": {
+              "MASE": 1.487,
+              "bias": 13.1758
+            }
+          }
+        },
+        "2022H1": {
+          "all": {
+            "n": 51156,
+            "persistence": {
+              "MASE": 2.6701,
+              "bias": -12.4368
+            },
+            "lgbm_occ": {
+              "MASE": 2.8248,
+              "bias": -14.4877
+            },
+            "tobit": {
+              "MASE": 2.5967,
+              "bias": -8.5827
+            },
+            "lgbm_tobit": {
+              "MASE": 2.5579,
+              "bias": -0.5148
+            }
+          },
+          "capped_days": {
+            "n": 9508,
+            "persistence": {
+              "MASE": 7.2942,
+              "bias": -93.6546
+            },
+            "lgbm_occ": {
+              "MASE": 7.2741,
+              "bias": -92.1924
+            },
+            "tobit": {
+              "MASE": 4.9645,
+              "bias": -39.3378
+            },
+            "lgbm_tobit": {
+              "MASE": 4.799,
+              "bias": -29.0215
+            }
+          },
+          "over_capacity_days": {
+            "n": 8747,
+            "persistence": {
+              "MASE": 7.8658,
+              "bias": -101.6773
+            },
+            "lgbm_occ": {
+              "MASE": 7.8461,
+              "bias": -100.1044
+            },
+            "tobit": {
+              "MASE": 5.1643,
+              "bias": -43.2054
+            },
+            "lgbm_tobit": {
+              "MASE": 4.8872,
+              "bias": -32.2114
+            }
+          }
+        },
+        "2022H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 1.4286,
+              "bias": -0.75
+            },
+            "lgbm_occ": {
+              "MASE": 1.302,
+              "bias": -3.2004
+            },
+            "tobit": {
+              "MASE": 1.4209,
+              "bias": -3.5713
+            },
+            "lgbm_tobit": {
+              "MASE": 1.2717,
+              "bias": -3.9924
+            }
+          },
+          "capped_days": {
+            "n": 966,
+            "persistence": {
+              "MASE": 3.7133,
+              "bias": -22.6822
+            },
+            "lgbm_occ": {
+              "MASE": 3.9514,
+              "bias": -24.8129
+            },
+            "tobit": {
+              "MASE": 2.7116,
+              "bias": -6.3195
+            },
+            "lgbm_tobit": {
+              "MASE": 2.7117,
+              "bias": -12.9568
+            }
+          },
+          "over_capacity_days": {
+            "n": 882,
+            "persistence": {
+              "MASE": 3.8564,
+              "bias": -23.9467
+            },
+            "lgbm_occ": {
+              "MASE": 4.0986,
+              "bias": -26.0999
+            },
+            "tobit": {
+              "MASE": 2.7182,
+              "bias": -6.9651
+            },
+            "lgbm_tobit": {
+              "MASE": 2.7131,
+              "bias": -13.6352
+            }
+          }
+        }
+      },
+      "mean_over_folds": {
+        "all": {
+          "persistence": {
+            "MASE": 1.6306,
+            "bias": -6.074
+          },
+          "lgbm_occ": {
+            "MASE": 1.8494,
+            "bias": 0.6742
+          },
+          "tobit": {
+            "MASE": 1.9205,
+            "bias": -3.1364
+          },
+          "lgbm_tobit": {
+            "MASE": 1.7282,
+            "bias": 3.9446
+          },
+          "n": 155232
+        },
+        "capped_days": {
+          "persistence": {
+            "MASE": 4.6147,
+            "bias": -44.986
+          },
+          "lgbm_occ": {
+            "MASE": 4.5793,
+            "bias": -44.3066
+          },
+          "tobit": {
+            "MASE": 3.1394,
+            "bias": -9.6522
+          },
+          "lgbm_tobit": {
+            "MASE": 2.9998,
+            "bias": -10.5851
+          },
+          "n": 11081
+        },
+        "over_capacity_days": {
+          "persistence": {
+            "MASE": 5.0608,
+            "bias": -50.1386
+          },
+          "lgbm_occ": {
+            "MASE": 5.0333,
+            "bias": -49.1962
+          },
+          "tobit": {
+            "MASE": 3.2567,
+            "bias": -9.3046
+          },
+          "lgbm_tobit": {
+            "MASE": 3.0291,
+            "bias": -10.8903
+          },
+          "n": 10071
+        }
+      }
+    },
+    "0.9": {
+      "capacity_quantile": 0.9,
+      "censored_share_test": 0.0055,
+      "by_fold": {
+        "2021H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 0.7829,
+              "bias": -4.9405
+            },
+            "lgbm_occ": {
+              "MASE": 1.2527,
+              "bias": 18.2139
+            },
+            "tobit": {
+              "MASE": 1.8923,
+              "bias": 4.2058
+            },
+            "lgbm_tobit": {
+              "MASE": 1.2699,
+              "bias": 13.0759
+            }
+          },
+          "capped_days": {
+            "n": 0,
+            "persistence": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_occ": {
+              "MASE": null,
+              "bias": null
+            },
+            "tobit": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_tobit": {
+              "MASE": null,
+              "bias": null
+            }
+          },
+          "over_capacity_days": {
+            "n": 0,
+            "persistence": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_occ": {
+              "MASE": null,
+              "bias": null
+            },
+            "tobit": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_tobit": {
+              "MASE": null,
+              "bias": null
+            }
+          }
+        },
+        "2022H1": {
+          "all": {
+            "n": 51156,
+            "persistence": {
+              "MASE": 1.9055,
+              "bias": 3.6567
+            },
+            "lgbm_occ": {
+              "MASE": 2.2641,
+              "bias": 5.8999
+            },
+            "tobit": {
+              "MASE": 2.2497,
+              "bias": 4.2006
+            },
+            "lgbm_tobit": {
+              "MASE": 2.4648,
+              "bias": 10.1571
+            }
+          },
+          "capped_days": {
+            "n": 861,
+            "persistence": {
+              "MASE": 4.2345,
+              "bias": -45.9849
+            },
+            "lgbm_occ": {
+              "MASE": 3.4913,
+              "bias": -39.9452
+            },
+            "tobit": {
+              "MASE": 2.5156,
+              "bias": -5.0426
+            },
+            "lgbm_tobit": {
+              "MASE": 3.4197,
+              "bias": 23.753
+            }
+          },
+          "over_capacity_days": {
+            "n": 763,
+            "persistence": {
+              "MASE": 4.3966,
+              "bias": -48.4561
+            },
+            "lgbm_occ": {
+              "MASE": 3.8017,
+              "bias": -44.2044
+            },
+            "tobit": {
+              "MASE": 2.4932,
+              "bias": -5.8757
+            },
+            "lgbm_tobit": {
+              "MASE": 3.4571,
+              "bias": 23.9659
+            }
+          }
+        },
+        "2022H2": {
+          "all": {
+            "n": 52038,
+            "persistence": {
+              "MASE": 1.4233,
+              "bias": -0.4832
+            },
+            "lgbm_occ": {
+              "MASE": 1.2728,
+              "bias": -2.936
+            },
+            "tobit": {
+              "MASE": 1.4528,
+              "bias": -2.6262
+            },
+            "lgbm_tobit": {
+              "MASE": 1.2394,
+              "bias": -2.611
+            }
+          },
+          "capped_days": {
+            "n": 0,
+            "persistence": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_occ": {
+              "MASE": null,
+              "bias": null
+            },
+            "tobit": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_tobit": {
+              "MASE": null,
+              "bias": null
+            }
+          },
+          "over_capacity_days": {
+            "n": 0,
+            "persistence": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_occ": {
+              "MASE": null,
+              "bias": null
+            },
+            "tobit": {
+              "MASE": null,
+              "bias": null
+            },
+            "lgbm_tobit": {
+              "MASE": null,
+              "bias": null
+            }
+          }
+        }
+      },
+      "mean_over_folds": {
+        "all": {
+          "persistence": {
+            "MASE": 1.3706,
+            "bias": -0.589
+          },
+          "lgbm_occ": {
+            "MASE": 1.5966,
+            "bias": 7.0592
+          },
+          "tobit": {
+            "MASE": 1.8649,
+            "bias": 1.9267
+          },
+          "lgbm_tobit": {
+            "MASE": 1.658,
+            "bias": 6.874
+          },
+          "n": 155232
+        },
+        "capped_days": {
+          "persistence": {
+            "MASE": 4.2345,
+            "bias": -45.9849
+          },
+          "lgbm_occ": {
+            "MASE": 3.4913,
+            "bias": -39.9452
+          },
+          "tobit": {
+            "MASE": 2.5156,
+            "bias": -5.0426
+          },
+          "lgbm_tobit": {
+            "MASE": 3.4197,
+            "bias": 23.753
+          },
+          "n": 861
+        },
+        "over_capacity_days": {
+          "persistence": {
+            "MASE": 4.3966,
+            "bias": -48.4561
+          },
+          "lgbm_occ": {
+            "MASE": 3.8017,
+            "bias": -44.2044
+          },
+          "tobit": {
+            "MASE": 2.4932,
+            "bias": -5.8757
+          },
+          "lgbm_tobit": {
+            "MASE": 3.4571,
+            "bias": 23.9659
+          },
+          "n": 763
+        }
+      }
+    }
+  },
+  "gap2_alerts_q0.75": {
+    "coverage_90": [
+      {
+        "fold": "2021H2",
+        "aci": 0.8964,
+        "static": 0.9458
+      },
+      {
+        "fold": "2022H1",
+        "aci": 0.902,
+        "static": 0.6653
+      },
+      {
+        "fold": "2022H2",
+        "aci": 0.8991,
+        "static": 0.8485
+      }
+    ],
+    "by_window": {
+      "within_1d": {
+        "lgbm_tobit": {
+          "brier": 0.0151,
+          "tau_0.5": {
+            "precision": 0.8026,
+            "recall": 0.9476,
+            "F1": 0.8691,
+            "alerts": 1712,
+            "events": 1450,
+            "false_alarms": 338
+          },
+          "tau_0.3": {
+            "precision": 0.7568,
+            "recall": 0.9766,
+            "F1": 0.8528,
+            "alerts": 1871,
+            "events": 1450,
+            "false_alarms": 455
+          }
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.5875,
+          "recall": 0.9979,
+          "F1": 0.7396,
+          "alerts": 2463,
+          "events": 1450,
+          "false_alarms": 1016
+        },
+        "climatology_brier": 0.0611,
+        "lgbm_occ": {
+          "brier": 0.0331,
+          "tau_0.5": {
+            "precision": 0.8285,
+            "recall": 0.1966,
+            "F1": 0.3177,
+            "alerts": 344,
+            "events": 1450,
+            "false_alarms": 59
+          },
+          "tau_0.3": {
+            "precision": 0.7267,
+            "recall": 0.609,
+            "F1": 0.6627,
+            "alerts": 1215,
+            "events": 1450,
+            "false_alarms": 332
+          }
+        }
+      },
+      "within_3d": {
+        "lgbm_tobit": {
+          "brier": 0.0222,
+          "tau_0.5": {
+            "precision": 0.7567,
+            "recall": 0.9506,
+            "F1": 0.8426,
+            "alerts": 2084,
+            "events": 1659,
+            "false_alarms": 507
+          },
+          "tau_0.3": {
+            "precision": 0.6645,
+            "recall": 0.9717,
+            "F1": 0.7892,
+            "alerts": 2426,
+            "events": 1659,
+            "false_alarms": 814
+          }
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.6598,
+          "recall": 0.9795,
+          "F1": 0.7885,
+          "alerts": 2463,
+          "events": 1659,
+          "false_alarms": 838
+        },
+        "climatology_brier": 0.0692,
+        "lgbm_occ": {
+          "brier": 0.0277,
+          "tau_0.5": {
+            "precision": 0.6979,
+            "recall": 0.8216,
+            "F1": 0.7547,
+            "alerts": 1953,
+            "events": 1659,
+            "false_alarms": 590
+          },
+          "tau_0.3": {
+            "precision": 0.6061,
+            "recall": 0.9367,
+            "F1": 0.736,
+            "alerts": 2564,
+            "events": 1659,
+            "false_alarms": 1010
+          }
+        }
+      },
+      "within_7d": {
+        "lgbm_tobit": {
+          "brier": 0.0349,
+          "tau_0.5": {
+            "precision": 0.6669,
+            "recall": 0.9521,
+            "F1": 0.7844,
+            "alerts": 2741,
+            "events": 1920,
+            "false_alarms": 913
+          },
+          "tau_0.3": {
+            "precision": 0.5887,
+            "recall": 0.9698,
+            "F1": 0.7326,
+            "alerts": 3163,
+            "events": 1920,
+            "false_alarms": 1301
+          }
+        },
+        "fixed_threshold_rule": {
+          "precision": 0.7138,
+          "recall": 0.9156,
+          "F1": 0.8022,
+          "alerts": 2463,
+          "events": 1920,
+          "false_alarms": 705
+        },
+        "climatology_brier": 0.0791,
+        "lgbm_occ": {
+          "brier": 0.0413,
+          "tau_0.5": {
+            "precision": 0.618,
+            "recall": 0.9286,
+            "F1": 0.7421,
+            "alerts": 2885,
+            "events": 1920,
+            "false_alarms": 1102
+          },
+          "tau_0.3": {
+            "precision": 0.5416,
+            "recall": 0.963,
+            "F1": 0.6933,
+            "alerts": 3414,
+            "events": 1920,
+            "false_alarms": 1565
+          }
+        }
+      }
+    }
+  }
+}
