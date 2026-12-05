@@ -17,7 +17,7 @@ export default function Coordination() {
 
   return (
     <>
-      <PageHeader title="Hospital coordination" description="When a hospital lacks a bed or resource, other hospitals with spare capacity are ranked with the reasons behind each score." />
+      <PageHeader title="Hospital coordination" description="When a hospital lacks a bed or resource, other hospitals with spare capacity are ranked with the reasons behind each score. Bed transfers also look 2 days ahead with the live demand forecast, so a hospital likely to fill up tomorrow (a boomerang transfer) loses up to 30 points." />
       <div className="notice warn" style={{ marginBottom: 16 }}>
         Recommendations only. Saving or accepting one never moves a patient or resource. Transfers must be arranged by authorised staff.
       </div>
@@ -57,6 +57,12 @@ function Candidates({ candidates, onSave, busy }) {
       <div className="row">
         <strong>{i + 1}. {c.hospital_name}</strong>
         {i === 0 && <span className="badge badge-ok">Best match</span>}
+        {c.boomerang_risk != null && (
+          <span className={`badge ${c.boomerang_risk >= 0.5 ? 'badge-critical' : c.boomerang_risk >= 0.2 ? 'badge-high' : 'badge-muted'}`}
+            title="Chance the ward is over capacity on day +1 or +2 after this transfer (live forecast)">
+            {c.boomerang_risk >= 0.5 ? 'Boomerang risk' : 'Full in 2 days'}: {Math.round(c.boomerang_risk * 100)}%
+          </span>
+        )}
         <div className="spacer" />
         <span className="cell-main">Score {c.score}</span>
         {onSave && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => onSave(c)}>Save recommendation</button>}
@@ -64,8 +70,16 @@ function Candidates({ candidates, onSave, busy }) {
       <div className="breakdown" style={{ marginTop: 4 }}>
         <span>Capacity {c.score_breakdown.capacity}/40</span><span>Proximity {c.score_breakdown.proximity}/30</span>
         <span>Load {c.score_breakdown.load}/20</span><span>Transport {c.score_breakdown.transport}/10</span>
+        {c.score_breakdown.look_ahead != null && <span>Look-ahead {c.score_breakdown.look_ahead}</span>}
         <span>{c.distance_km} km</span><span>{c.spare_capacity} spare</span>
       </div>
+      {c.lookahead_days?.length > 0 && (
+        <div className="breakdown" style={{ marginTop: 2 }}>
+          {c.lookahead_days.map((d) => (
+            <span key={d.date}>{d.date.slice(5)}: demand {d.forecast_demand} ({Math.round(d.p_over_capacity * 100)}% over capacity)</span>
+          ))}
+        </div>
+      )}
       <ul>{c.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
     </div>
   ));

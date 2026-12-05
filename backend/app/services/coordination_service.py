@@ -10,6 +10,11 @@ by a transparent weighted score:
     load      = 1 - utilisation of that bed/resource type at the target
     transport = 1 if the source has a free ambulance, 0.5 if only the target does, else 0
 
+LOOK-AHEAD (bed needs, research gap 3): the score is then reduced by up to 30 points by the
+target ward's boomerang risk = P(the ward is over capacity on day +1 or +2), taken from the live
+censoring-aware forecast (/api/prediction/live) with the incoming patient(s) added to its demand.
+A patient sent to a ward that fills up tomorrow would have to be moved again ("boomerang").
+
 Nothing is ever transferred automatically.
 """
 from typing import Optional
@@ -23,6 +28,10 @@ from app.models import Hospital, Patient, TransferRecommendation
 from app.services.capacity import compute_capacity, pending_resource_demand, resource_index
 from app.utils import haversine_km, pct, utcnow
 
+LOOKAHEAD_DAYS = 2           # day +1 and +2 after the transfer
+LOOKAHEAD_MAX_PENALTY = 30.0  # points subtracted at 100% boomerang risk
+HIGH_RISK = 0.5
+
 NOTICE = ("Recommendation only - no patient or resource is transferred automatically. "
           "Final transfer decisions must be taken and coordinated by authorised staff.")
 
@@ -35,6 +44,41 @@ class _Context:
         self.demand = pending_resource_demand(db)
         self.resources = resource_index(db)
         self.hospitals = {h.id: h for h in db.scalars(select(Hospital)).all()}
+        self._db = db
+        self._forecast = None
+        self.forecast_error = None
+
+    def forecast(self) -> dict:
+        """{(hospital_id, ward): ward forecast} from the live real-data model, loaded once."""
+        if self._forecast is None:
+            self._forecast = {}
+            try:
+                from app.services.prediction_service import forecast_live
+                for h in forecast_live(self._db)["hospitals"]:
+                    for ward, w in h["wards"].items():
+                        self._forecast[(h["hospital_id"], ward)] = w
+            except Exception as exc:  # model files missing etc.: rank without look-ahead
+                self.forecast_error = str(exc)
+        return self._forecast
+
+
+def _boomerang_risk(ctx: "_Context", hospital_id: int, ward: str, incoming: int) -> Optional[dict]:
+    """P(target ward over capacity on day +1 or +2 once `incoming` patients arrive)."""
+    w = ctx.forecast().get((hospital_id, ward))
+    if not w:
+        return None
+    from app.services.prediction_service import _real_bundle
+    import numpy as np
+    _, residuals, _, _ = _real_bundle()
+    cap, probs, days = w["capacity"], [], []
+    for h, d in enumerate(w["forecast"][:LOOKAHEAD_DAYS], start=1):
+        res = np.asarray(residuals.get(f"{ward}|{h}", [0.0]))
+        draws = d["demand"] + incoming + d.get("sigma", 1.0) * res   # same draws as the forecast's own P(shortage)
+        p = float((draws > cap + 0.5).mean())
+        probs.append(p)
+        days.append({"date": d["date"], "forecast_demand": round(d["demand"] + incoming, 1), "p_over_capacity": round(p, 3)})
+    risk = 1 - float(np.prod([1 - p for p in probs]))
+    return {"risk": round(risk, 3), "capacity": cap, "days": days}
 
 
 def _transport(ctx: _Context, source_id: int, target_id: int) -> tuple[float, str]:
@@ -87,6 +131,11 @@ def _candidates(ctx: _Context, source_id: int, need_type: str, resource_name: Op
         distance = round(haversine_km(source.latitude, source.longitude, target.latitude, target.longitude), 1)
         transport, transport_reason = _transport(ctx, source_id, hid)
         score, breakdown = _score(spare, quantity, distance, utilization, transport)
+        look = _boomerang_risk(ctx, hid, prefix, quantity) if need_type in ("ICU Bed", "General Bed") else None
+        if look is not None:
+            penalty = round(LOOKAHEAD_MAX_PENALTY * look["risk"], 1)
+            score = round(max(0.0, score - penalty), 1)
+            breakdown["look_ahead"] = -penalty
         reasons = [
             f"{available} {unit_label} available; {reserved} reserved for its own waiting patients, "
             f"leaving {spare} spare (need {quantity}).",
@@ -98,12 +147,22 @@ def _candidates(ctx: _Context, source_id: int, need_type: str, resource_name: Op
         if need_type == "Resource" and available - quantity <= ctx.resources[(hid, resource_name)].threshold:
             reasons.append("Caution: supplying this quantity would take the hospital to or below its "
                            "own minimum threshold.")
+        if look is not None:
+            d1 = look["days"][0]
+            text = (f"Look-ahead: {round(look['risk'] * 100)}% chance this ward is over capacity on day +1 or +2 "
+                    f"after the transfer (forecast demand tomorrow {d1['forecast_demand']} vs {look['capacity']} beds).")
+            reasons.insert(0, ("BOOMERANG RISK - " + text + " The patient may have to be moved again.")
+                           if look["risk"] >= HIGH_RISK else text)
+        elif need_type in ("ICU Bed", "General Bed") and ctx.forecast_error:
+            reasons.append("Look-ahead unavailable (forecast model not loaded); ranked on today's data only.")
         if not target.emergency_capable:
             reasons.append("Note: this hospital is not marked emergency-capable.")
         results.append({
             "hospital_id": hid, "hospital_name": target.name, "distance_km": distance,
             "available": available, "reserved_for_own_patients": reserved, "spare_capacity": spare,
             "utilization_pct": utilization, "score": score, "score_breakdown": breakdown, "reasons": reasons,
+            "boomerang_risk": look["risk"] if look else None,
+            "lookahead_days": look["days"] if look else [],
         })
     results.sort(key=lambda r: (-r["score"], r["distance_km"]))
     return results
