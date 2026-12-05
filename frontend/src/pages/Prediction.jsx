@@ -39,7 +39,7 @@ function RiskTable({ hospitals }) {
       description="Alert when the probability reaches the threshold tuned on validation data (Research gap 2)." flush>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>Hospital</th><th>Ward</th><th>Occupied today</th><th>1 day</th><th>3 days</th><th>7 days</th></tr></thead>
+          <thead><tr><th>Hospital / region</th><th>Ward</th><th>Occupied today</th><th>1 day</th><th>3 days</th><th>7 days</th></tr></thead>
           <tbody>
             {hospitals.flatMap((h) => Object.entries(h.wards).map(([w, ward]) => (
               <tr key={`${h.hospital_id}-${w}`}>
@@ -63,7 +63,9 @@ function RiskTable({ hospitals }) {
 }
 
 export default function Prediction() {
-  const { data, loading, error, reload } = useApi(() => api.prediction(), []);
+  const [dataset, setDataset] = useState('real');
+  const { data, loading, error, reload } = useApi(
+    () => (dataset === 'real' ? api.predictionReal() : api.prediction()), [dataset]);
   const [hid, setHid] = useState(null);
   const hospital = useMemo(() => {
     if (!data) return null;
@@ -73,6 +75,7 @@ export default function Prediction() {
     <>
       <PageHeader title="Demand Forecast"
         description="7-day bed-demand forecast from the trained censoring-aware model (LightGBM with Tobit likelihood)." />
+      {loading && data && <p className="small muted">Loading…</p>}
       <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
         {data && (
           <div className="stack">
@@ -87,7 +90,13 @@ export default function Prediction() {
               </p>
             </div>
             <div className="row">
-              <label className="small muted" htmlFor="hosp">Hospital</label>
+              <label className="small muted" htmlFor="ds">Dataset</label>
+              <select id="ds" className="select" value={dataset}
+                onChange={(e) => { setDataset(e.target.value); setHid(null); }}>
+                <option value="real">Real data: 21 Italian regions (official daily occupancy)</option>
+                <option value="fictional">Demo hospitals (synthetic, matches the app database)</option>
+              </select>
+              <label className="small muted" htmlFor="hosp">{dataset === 'real' ? 'Region' : 'Hospital'}</label>
               <select id="hosp" className="select" value={hospital?.hospital_id}
                 onChange={(e) => setHid(Number(e.target.value))}>
                 {data.hospitals.map((h) => <option key={h.hospital_id} value={h.hospital_id}>{h.hospital_name}</option>)}

@@ -94,5 +94,6 @@ export const api = {
   reports: { summary: () => get('/reports/summary') },
   exportUrl: (dataset) => `${API_BASE}/reports/export/${dataset}`,
   prediction: () => get('/prediction'),
+  predictionReal: () => get('/prediction/real'),
   research: () => get('/prediction/research'),
 };

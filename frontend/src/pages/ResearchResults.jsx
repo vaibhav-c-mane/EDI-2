@@ -113,6 +113,22 @@ function Gap5({ g }) {
   );
 }
 
+function RealData({ g }) {
+  return (
+    <Panel title="Real-data validation of gaps 1 and 2 (Italian regional hospitals)"
+      description={`${g.series} real daily series (general ward + ICU, 21 regions), ${g.days} days, official Protezione Civile data (CC-BY-4.0). Forward-chaining test blocks: ${g.folds.join(', ')}. Capacity is imposed at a quantile of each series; models see only the capped occupancy and real case counts, and are scored against the real occupancy.`}>
+      <h3 style={{ marginBottom: 6 }}>Forecast error (MASE, mean over test blocks; lower is better)</h3>
+      <Table head={['Capacity at quantile', 'Days', 'Persistence', 'LightGBM on occupancy', 'Tobit', 'LightGBM + Tobit loss']}
+        rows={g.mase.map((r) => [`${r.capacity_quantile} (${r.subset === 'all' ? 'all days' : 'full-ward days'})`, r.n,
+          f3(r.persistence), f3(r.lgbm_occ), f3(r.tobit), f3(r.lgbm_tobit)])} />
+      <h3 style={{ margin: '14px 0 6px' }}>Shortage alerts (capacity at 75th percentile)</h3>
+      <Table head={['Window', 'Method', 'Precision', 'Recall', 'F1', 'False alarms']}
+        rows={g.alerts.map((r) => [r.window, r.method, f3(r.precision), f3(r.recall), f3(r.F1), r.false_alarms])} />
+      <p className="small muted">90% interval coverage, adaptive conformal vs static: {g.coverage.map((c) => `${c.fold} ${pct(c.aci)} vs ${pct(c.static)}`).join('; ')}.</p>
+    </Panel>
+  );
+}
+
 export default function ResearchResults() {
   const { data, loading, error, reload } = useApi(() => api.research(), []);
   return (
@@ -121,7 +137,8 @@ export default function ResearchResults() {
       <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
         {data && (
           <div className="stack">
-            <div className="notice warn"><strong>{data.notice}</strong></div>
+            <div className="notice warn"><strong>Gaps 1-2 are validated on REAL hospital data (first panel). All five gaps are also evaluated on the synthetic 5-hospital dataset: {data.notice}</strong></div>
+            {data.real && <RealData g={data.real} />}
             {data.gap1 && <Gap1 g={data.gap1} />}
             {data.gap2 && <Gap2 g={data.gap2} />}
             {data.gap3 && <Gap3 g={data.gap3} />}
