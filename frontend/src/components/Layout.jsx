@@ -27,7 +27,7 @@ export default function Layout() {
               <button type="button" className="btn btn-sm" onClick={retry}>Retry connection</button>
             </div>
           )}
-          <Outlet />
+          <div className="page-enter" key={location.pathname}><Outlet /></div>
         </main>
       </div>
     </div>

@@ -5,17 +5,18 @@ export const PRIORITY_COLORS = { Critical: '#d9382d', High: '#ef8a33', Medium: '
 export const C = {
   primary: '#171717',
   occupied: '#171717',
-  available: '#7fc79a',
+  available: '#2fc19a',
   maintenance: '#d6d9d3',
-  icuOccupied: '#5b8def',
-  icuAvailable: '#b9cff8',
-  sage: '#7fc79a',
-  blue: '#5b8def',
-  orange: '#f29a52',
-  yellow: '#f2cc5b',
+  icuOccupied: '#3d7cf5',
+  icuAvailable: '#b4cbfb',
+  sage: '#2fc19a',
+  blue: '#3d7cf5',
+  orange: '#f5934a',
+  yellow: '#f3c34a',
+  violet: '#7a5cf5',
   warn: '#ef8a33',
   critical: '#d9382d',
   grid: '#eeefec',
   axis: '#8a8a87',
 };
-export const SERIES = ['#171717', '#5b8def', '#7fc79a', '#f29a52', '#f2cc5b', '#9a7cf0'];
+export const SERIES = ['#171717', '#3d7cf5', '#2fc19a', '#f5934a', '#f3c34a', '#7a5cf5'];
