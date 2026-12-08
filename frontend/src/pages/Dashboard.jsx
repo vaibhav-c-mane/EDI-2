@@ -85,7 +85,7 @@ export default function Dashboard() {
 
 function DashboardBody({ data, forecast }) {
   return (
-    <>
+    <div className="dash-in">
       <div className="dash-top">
         <Hero data={data} />
         <div className="dash-right">
@@ -96,7 +96,7 @@ function DashboardBody({ data, forecast }) {
       <DarkBand data={data} forecast={forecast.data} />
       <ForecastStrip forecast={forecast} />
       <NetworkDetail data={data} />
-    </>
+    </div>
   );
 }
 
@@ -109,7 +109,7 @@ function ArcGauge({ value }) {
   return (
     <svg width="84" height="48" viewBox="0 0 84 48" aria-hidden="true">
       <defs>
-        <linearGradient id="arcG" x1="0" x2="1"><stop offset="0" stopColor="#5fe0bf" /><stop offset="1" stopColor="#11a37f" /></linearGradient>
+        <linearGradient id="arcG" x1="0" x2="1"><stop offset="0" stopColor="#2fc19a" /><stop offset="1" stopColor="#3d7cf5" /></linearGradient>
       </defs>
       <path d="M8 42 A34 34 0 0 1 76 42" fill="none" stroke="rgba(16,16,16,0.08)" strokeWidth="7" strokeLinecap="round" />
       <path d="M8 42 A34 34 0 0 1 76 42" fill="none" stroke="url(#arcG)" strokeWidth="7" strokeLinecap="round"
@@ -258,29 +258,29 @@ function StatCards({ data }) {
   const bedsFree = k.general_beds_available + k.icu_beds_available;
   return (
     <>
-      <StatCard title="Total patients" icon={Users} tone="green" value={k.total_patients} chip={`${k.active_patients} active`}
+      <StatCard title="Total patients" icon={Users} tone="blue" value={k.total_patients} chip={`${k.active_patients} active`}
         foot={`${k.critical_patients} critical · ${k.high_priority_patients} high`} to="/patients">
-        <Sparkline values={demand} color="#11a37f" label="Bed demand, last 14 days" />
+        <Sparkline values={demand} color="#3d7cf5" label="Bed demand, last 14 days" />
       </StatCard>
-      <StatCard title="Available beds" icon={BedDouble} tone="blue" value={bedsFree} chip={`ICU ${k.icu_beds_available}`} chipLight
+      <StatCard title="Available beds" icon={BedDouble} tone="green" value={bedsFree} chip={`ICU ${k.icu_beds_available}`} chipLight
         foot={`of ${k.general_beds_total + k.icu_beds_total} beds`} to="/beds">
-        <Sparkline values={free} color="#3d7cf5" label="Free beds, last 14 days" />
+        <Sparkline values={free} color="#2fc19a" label="Free beds, last 14 days" />
       </StatCard>
-      <StatCard title="Duty doctors" icon={Stethoscope} tone="orange" value={d.on_duty} chip={`${d.available} free`} chipLight
+      <StatCard title="Duty doctors" icon={Stethoscope} tone="violet" value={d.on_duty} chip={`${d.available} free`} chipLight
         foot={`${d.busy} busy · ${d.off_duty} off duty`} to="/staff">
         <div style={{ width: '46%', maxWidth: 130 }} className="duty-wrap">
           <div className="duty-bar" style={{ width: '100%' }} title={`${d.available} available, ${d.busy} busy, ${d.off_duty} off duty`}>
             <span style={{ width: `${pctOf(d.available, d.total)}%`, background: '#2fc19a' }} />
             <span style={{ width: `${pctOf(d.busy, d.total)}%`, background: '#f5934a' }} />
-            <span style={{ width: `${pctOf(d.off_duty, d.total)}%`, background: '#d6d9d3' }} />
+            <span style={{ width: `${pctOf(d.off_duty, d.total)}%`, background: 'rgba(16,16,16,0.12)' }} />
           </div>
           <div className="small muted" style={{ fontSize: '0.68rem' }}>{pctOf(d.on_duty, d.total)}% of {d.total} on shift</div>
         </div>
       </StatCard>
-      <StatCard title="Waiting queue" icon={Hourglass} tone="violet" value={k.waiting_patients}
+      <StatCard title="Waiting queue" icon={Hourglass} tone="orange" value={k.waiting_patients}
         chip={data.care.avg_wait_minutes ? `${fmtMinutes(data.care.avg_wait_minutes)} avg` : 'no wait'} chipLight
         foot="patients waiting for a bed" to="/patients?status=Waiting">
-        <Sparkline values={waiting} color="#7a5cf5" label="Waiting patients, last 14 days" />
+        <Sparkline values={waiting} color="#f5934a" label="Waiting patients, last 14 days" />
       </StatCard>
     </>
   );
@@ -461,9 +461,10 @@ function HospitalPerformance({ hospitals }) {
       </div>
       <div className="dept-row">
         {page.map((h) => {
-          const idx = sorted.indexOf(h);
+          const occ = round(h.occupancy_pct);
+          const state = occ >= 90 ? 'full' : occ >= 70 ? 'busy' : 'ok';
           return (
-            <Link key={h.hospital_id} to={`/hospitals/${h.hospital_id}`} className={`dept-card c${idx % 5}`}
+            <Link key={h.hospital_id} to={`/hospitals/${h.hospital_id}`} className={`dept-card ${state}`}
               title={`${h.hospital}: ${h.occupied} of ${h.beds_in_service} in-service beds occupied`}>
               <div className="dept-name">{h.hospital.replace(/ Hospital$/, '')}</div>
               <div className="dept-pct"><CountUp value={round(h.occupancy_pct)} /><small>%</small></div>
@@ -530,6 +531,7 @@ function ForecastStrip({ forecast }) {
     <>
       <div className="section-title">
         <h2>7-day shortage outlook</h2>
+        <span className="ai-chip">AI forecast</span>
         <p>Live forecast from the real-data model (censored demand + conformal alerts) for each hospital.</p>
         <span className="spacer" />
         <Link to="/prediction" className="btn btn-sm"><TrendingUp size={14} /> Open forecast</Link>
@@ -545,7 +547,7 @@ function ForecastStrip({ forecast }) {
                 const ward = h.wards[w];
                 const p = ward?.p_shortage_within_days?.['7'];
                 const prob = Math.round((p?.probability || 0) * 100);
-                const color = p?.alert ? '#d9382d' : prob >= 25 ? '#ef8a33' : '#5fb985';
+                const color = p?.alert ? '#ef5a5a' : prob >= 25 ? '#f5934a' : '#2fc19a';
                 return (
                   <div key={w}>
                     <div className="fc-row"><span>{w === 'icu' ? 'ICU' : 'General'} · {ward.occupied_today}/{ward.capacity}</span><b style={{ color }}>{prob}%</b></div>
@@ -642,7 +644,7 @@ function NetworkDetail({ data }) {
                   <Legend iconType="circle" iconSize={8} />
                   <Bar dataKey="active_patients" name="Active patients" fill={C.occupied} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_beds" name="Free beds" fill={C.available} radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="available_doctors" name="Doctors free" fill={C.blue} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="available_doctors" name="Doctors free" fill="#101010" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_nurses" name="Nurses free" fill={C.yellow} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_ambulances" name="Ambulances free" fill={C.orange} radius={[4, 4, 0, 0]} />
                 </BarChart>
