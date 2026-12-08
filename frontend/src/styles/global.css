@@ -997,3 +997,6 @@ body::after {
   .hero-metrics { grid-template-columns: 1fr; gap: 12px; }
   .hero-metrics .gauge { margin-top: 6px; }
 }
+/* Beds page: occupied beds are red (vaibhav's choice) */
+.bed-tile.Occupied { background: linear-gradient(160deg, #fff 40%, var(--c-red-soft)); }
+.bed-tile.Occupied::before { background: var(--c-red); }
