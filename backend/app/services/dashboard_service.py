@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.constants import values, PriorityLevel
-from app.models import Alert, Patient, Resource
+from app.models import Alert, DailyCensus, Patient, Resource
 from app.services.alert_service import open_alert_counts
 from app.services.capacity import compute_capacity
 from app.utils import pct
@@ -85,9 +85,107 @@ def dashboard_summary(db: Session) -> dict:
                 "available_ambulances": c["ambulances_available"],
             } for c in rows
         ],
+        **_overview_extras(db, rows),
         "recent_alerts": [
             {"id": a.id, "hospital_name": a.hospital_name, "severity": a.severity, "title": a.title,
              "message": a.message, "status": a.status, "created_at": a.created_at}
             for a in recent_alerts
+        ],
+    }
+
+
+def _overview_extras(db: Session, rows: list[dict]) -> dict:
+    """Extra live figures for the redesigned dashboard (all read from PostgreSQL).
+
+    patient_status      patients per status (Waiting / Admitted / Discharged), network and per hospital
+    care                share of critical + high priority patients that already hold a bed
+    doctors             on-duty doctors (Available + Busy) vs off-duty
+    conditions          active patients grouped by recorded condition and severity
+    hospital_performance per-hospital occupancy, active patients and average wait of waiting patients
+    census_trend        network totals from the daily_census table (one point per day)
+    """
+    status_rows = db.execute(
+        select(Patient.hospital_id, Patient.status, func.count(Patient.id)).group_by(Patient.hospital_id, Patient.status)
+    ).all()
+    status_total = {"Waiting": 0, "Admitted": 0, "Discharged": 0}
+    status_by_hospital: dict[int, dict] = {}
+    for hospital_id, status, count in status_rows:
+        status_total[status] = status_total.get(status, 0) + count
+        status_by_hospital.setdefault(hospital_id, {"Waiting": 0, "Admitted": 0, "Discharged": 0})[status] = count
+
+    priority_rows = db.execute(
+        select(Patient.status, func.count(Patient.id))
+        .where(Patient.priority_level.in_(["Critical", "High"]), Patient.status != "Discharged")
+        .group_by(Patient.status)
+    ).all()
+    priority_status = dict(priority_rows)
+    priority_active = sum(priority_status.values())
+
+    wait_rows = dict(db.execute(
+        select(Patient.hospital_id, func.avg(Patient.waiting_time_minutes))
+        .where(Patient.status == "Waiting").group_by(Patient.hospital_id)
+    ).all())
+    network_wait = db.scalar(select(func.avg(Patient.waiting_time_minutes)).where(Patient.status == "Waiting"))
+
+    condition_rows = db.execute(
+        select(Patient.condition, Patient.severity, func.count(Patient.id))
+        .where(Patient.status != "Discharged").group_by(Patient.condition, Patient.severity)
+        .order_by(func.count(Patient.id).desc(), Patient.condition)
+    ).all()
+
+    census_rows = db.execute(
+        select(
+            DailyCensus.census_date,
+            func.sum(DailyCensus.general_occupied + DailyCensus.icu_occupied),
+            func.sum(DailyCensus.general_capacity + DailyCensus.icu_capacity),
+            func.sum(DailyCensus.general_waiting + DailyCensus.icu_waiting),
+            func.sum(DailyCensus.new_arrivals),
+        ).group_by(DailyCensus.census_date).order_by(DailyCensus.census_date.desc()).limit(180)
+    ).all()
+
+    def in_service(c: dict) -> int:
+        return c["general_total"] + c["icu_total"] - c["general_maintenance"] - c["icu_maintenance"]
+
+    occupied = sum(c["general_occupied"] + c["icu_occupied"] for c in rows)
+    beds_in_service = sum(in_service(c) for c in rows)
+    doctors_total = sum(c["doctors_total"] for c in rows)
+    doctors_off = sum(c["doctors_off_duty"] for c in rows)
+
+    return {
+        "patient_status": status_total,
+        "care": {
+            "priority_active": priority_active,
+            "priority_admitted": priority_status.get("Admitted", 0),
+            "priority_coverage_pct": pct(priority_status.get("Admitted", 0), priority_active),
+            "bed_occupied": occupied,
+            "beds_in_service": beds_in_service,
+            "bed_utilization_pct": pct(occupied, beds_in_service),
+            "avg_wait_minutes": round(float(network_wait or 0)),
+        },
+        "doctors": {
+            "total": doctors_total,
+            "on_duty": doctors_total - doctors_off,
+            "available": sum(c["doctors_available"] for c in rows),
+            "busy": sum(c["doctors_busy"] for c in rows),
+            "off_duty": doctors_off,
+        },
+        "conditions": [
+            {"condition": cond, "severity": sev, "count": n} for cond, sev, n in condition_rows
+        ],
+        "hospital_performance": [
+            {
+                "hospital": c["hospital_name"], "hospital_id": c["hospital_id"],
+                "occupancy_pct": pct(c["general_occupied"] + c["icu_occupied"], in_service(c)),
+                "occupied": c["general_occupied"] + c["icu_occupied"], "beds_in_service": in_service(c),
+                "active_patients": c["active_patients"], "waiting_patients": c["waiting_patients"],
+                "avg_wait_minutes": round(float(wait_rows.get(c["hospital_id"]) or 0)),
+                "doctors_available": c["doctors_available"],
+                "status": status_by_hospital.get(c["hospital_id"], {"Waiting": 0, "Admitted": 0, "Discharged": 0}),
+            } for c in rows
+        ],
+        "census_trend": [
+            {"date": d.isoformat(), "occupied": int(o or 0), "capacity": int(cap or 0),
+             "waiting": int(w or 0), "new_arrivals": int(a or 0)}
+            for d, o, cap, w, a in reversed(census_rows)
         ],
     }

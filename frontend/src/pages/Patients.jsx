@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/endpoints.js';
 import { useApi, useDebounced } from '../hooks/useApi.js';
 import { useAction } from '../hooks/useAction.js';
@@ -25,7 +25,18 @@ const INITIAL = {
 
 export default function Patients() {
   const { options, hospitals } = useAppData();
-  const [filters, setFilters] = useState(INITIAL);
+  const [params, setParams] = useSearchParams();
+  // Dashboard links pre-filter this list, e.g. /patients?severity=Severe or ?status=Waiting
+  const fromUrl = () => Object.fromEntries(Object.keys(INITIAL).filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
+  const [filters, setFilters] = useState(() => ({ ...INITIAL, ...fromUrl() }));
+  const paramKey = params.toString();
+  useEffect(() => {
+    setFilters({ ...INITIAL, ...fromUrl() });
+    if (params.get('new') === '1') {
+      setEditing(null);
+      const next = new URLSearchParams(params); next.delete('new'); setParams(next, { replace: true });
+    }
+  }, [paramKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const search = useDebounced(filters.search, 300);
   const query = { ...filters, search };
   const { data, loading, error, reload } = useApi(() => api.patients.list(query), [JSON.stringify(query)]);
