@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models import TransferRecommendation
 from app.schemas.coordination import (
     PatientCoordinationOut, PatientNeedingSupport, RecommendationCreate, RecommendationDecisionIn,
-    RecommendationOut, SearchResultOut,
+    RecommendationOut, SearchResultOut, TransferIn,
 )
 from app.services import coordination_service
 
@@ -55,3 +55,11 @@ def decide(rec_id: int, payload: RecommendationDecisionIn, db: Session = Depends
     """Record the administrator's decision. Does NOT transfer the patient."""
     return RecommendationOut.model_validate(
         coordination_service.decide_recommendation(db, rec_id, payload.status, payload.note))
+
+
+@router.post("/transfer")
+def transfer(payload: TransferIn, db: Session = Depends(get_db)):
+    """Carry out a transfer that a staff member has confirmed: move the patient, free the old
+    bed, allocate a bed at the target and record the recommendation as Accepted."""
+    return coordination_service.transfer_patient(db, payload.patient_id, payload.to_hospital_id,
+                                                 payload.recommendation_id, payload.notes)

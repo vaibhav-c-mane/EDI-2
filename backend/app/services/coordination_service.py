@@ -303,3 +303,133 @@ def decide_recommendation(db: Session, rec_id: int, status: str, note: Optional[
     rec.decided_at = utcnow()
     db.commit()
     return rec
+
+
+# ---------------------------------------------------------------------------
+# Carrying out a transfer (staff-confirmed)
+# ---------------------------------------------------------------------------
+BED_NEED = {"ICU": "ICU Bed", "General": "General Bed"}
+
+
+def transfer_patient(db: Session, patient_id: int, to_hospital_id: int,
+                     recommendation_id: Optional[int] = None, notes: Optional[str] = None) -> dict:
+    """Move a patient to another hospital AFTER a staff member confirms it.
+
+    In one transaction: the patient's bed at the current hospital is freed, reusable
+    equipment (ventilators, monitors, ...) goes back to that hospital's stock, the patient
+    is registered at the target hospital, the first free bed of the right type there is
+    allocated (if none is free they wait in the target's queue), and the recommendation is
+    recorded as Accepted (a new one is saved if the transfer did not start from one).
+    """
+    from app.models import Bed, BedAllocationLog, Resource, ResourceAllocation
+    from app.services.bed_service import release_bed_record
+    from app.services.common import commit_with_alert_sync
+    from app.services.priority import apply_priority
+
+    patient = db.scalar(select(Patient).where(Patient.id == patient_id).with_for_update())
+    if patient is None:
+        raise ServiceError(400, f"Invalid patient: id {patient_id} does not exist.")
+    if patient.status == "Discharged":
+        raise ServiceError(409, "A discharged patient cannot be transferred.")
+    if db.get(Hospital, to_hospital_id) is None:
+        raise ServiceError(400, f"Invalid to_hospital_id: {to_hospital_id}.")
+    if to_hospital_id == patient.hospital_id:
+        raise ServiceError(409, "The patient is already registered at this hospital.")
+
+    rec = None
+    if recommendation_id is not None:
+        rec = db.get(TransferRecommendation, recommendation_id)
+        if rec is None:
+            raise not_found("Recommendation", recommendation_id)
+        if rec.patient_id != patient.id or rec.to_hospital_id != to_hospital_id:
+            raise ServiceError(400, "The recommendation is for a different patient or hospital.")
+        if rec.status == "Rejected":
+            raise ServiceError(409, "This recommendation was rejected.")
+        if rec.from_hospital_id != patient.hospital_id:
+            raise ServiceError(409, "The patient has already moved since this recommendation was made.")
+
+    bed_type = patient.required_bed_type if patient.required_bed_type in BED_NEED else None
+    if rec is None:
+        need = BED_NEED.get(bed_type or "", "General Bed")
+        ctx = _Context(db)
+        ctx._forecast = {}  # rank on today's capacity, like the live suggestions
+        match = next((c for c in _candidates(ctx, patient.hospital_id, need, None, 1)
+                      if c["hospital_id"] == to_hospital_id), None)
+        if match is None and bed_type:
+            raise ServiceError(409, f"No spare {bed_type} bed at the selected hospital.")
+        src = ctx.hospitals[patient.hospital_id]
+        dst = ctx.hospitals[to_hospital_id]
+        rec = TransferRecommendation(
+            patient_id=patient.id, from_hospital_id=patient.hospital_id, to_hospital_id=to_hospital_id,
+            need_type=need, need_detail=need, quantity=1,
+            score=match["score"] if match else 0.0,
+            distance_km=match["distance_km"] if match else round(haversine_km(
+                src.latitude, src.longitude, dst.latitude, dst.longitude), 1),
+            reasons=match["reasons"] if match else [], status="Proposed",
+        )
+        db.add(rec)
+
+    from_id = patient.hospital_id
+    from_name = db.get(Hospital, from_id).name
+    to_name = db.get(Hospital, to_hospital_id).name
+    reason = notes or f"Transferred to {to_name}"
+
+    # 1. Free the bed at the current hospital.
+    old_bed = db.scalar(select(Bed).where(Bed.patient_id == patient.id).with_for_update())
+    if old_bed:
+        release_bed_record(db, old_bed, reason)
+
+    # 2. Return reusable equipment to the current hospital's stock.
+    for req in patient.requirements:
+        if req.quantity_allocated == 0:
+            continue
+        resource = db.scalar(select(Resource).where(
+            Resource.hospital_id == from_id, Resource.name == req.resource_name).with_for_update())
+        if resource and resource.is_reusable:
+            resource.available_quantity = min(resource.total_quantity,
+                                              resource.available_quantity + req.quantity_allocated)
+            db.add(ResourceAllocation(
+                requirement_id=req.id, patient_id=patient.id, resource_id=resource.id,
+                hospital_id=from_id, quantity=req.quantity_allocated, action="RELEASE",
+                notes="Returned to stock on transfer"))
+            req.quantity_allocated = 0
+            req.status = "Pending"
+
+    # 3. Register the patient at the target hospital.
+    patient.hospital_id = to_hospital_id
+    patient.status = "Waiting"
+    db.flush()
+
+    # 4. Allocate the first free bed of the right type there.
+    new_bed = None
+    if bed_type:
+        new_bed = db.scalar(
+            select(Bed).where(Bed.hospital_id == to_hospital_id, Bed.bed_type == bed_type,
+                              Bed.status == "Available")
+            .order_by(Bed.bed_number).limit(1).with_for_update(skip_locked=True))
+        if new_bed:
+            now = utcnow()
+            new_bed.status = "Occupied"
+            new_bed.patient_id = patient.id
+            new_bed.assigned_at = now
+            patient.status = "Admitted"
+            patient.admitted_at = patient.admitted_at or now
+            db.add(BedAllocationLog(bed_id=new_bed.id, patient_id=patient.id, hospital_id=to_hospital_id,
+                                    action="ALLOCATE", notes=f"Transfer from {from_name}"))
+    apply_priority(patient)
+
+    # 5. Record the decision.
+    rec.status = "Accepted"
+    rec.decided_at = utcnow()
+    rec.decision_note = (f"Transferred: patient moved from {from_name}"
+                         + (f" and bed {new_bed.bed_number} allocated." if new_bed
+                            else "; waiting for a bed at the new hospital." if bed_type else "."))
+    commit_with_alert_sync(db)
+    db.refresh(rec)
+    return {
+        "patient_id": patient.id, "patient_name": patient.full_name,
+        "from_hospital_id": from_id, "from_hospital_name": from_name,
+        "to_hospital_id": to_hospital_id, "to_hospital_name": to_name,
+        "bed_number": new_bed.bed_number if new_bed else None,
+        "patient_status": patient.status, "recommendation_id": rec.id, "message": rec.decision_note,
+    }

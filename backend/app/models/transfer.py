@@ -61,5 +61,12 @@ class TransferRecommendation(Base):
         return self.from_hospital.name if self.from_hospital else None
 
     @property
+    def transferred(self) -> bool:
+        """True once the patient was actually moved under this recommendation."""
+        return (self.status == "Accepted" and self.patient is not None
+                and self.patient.hospital_id == self.to_hospital_id
+                and (self.decision_note or "").startswith("Transferred"))
+
+    @property
     def to_hospital_name(self) -> Optional[str]:
         return self.to_hospital.name if self.to_hospital else None

@@ -5,7 +5,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useAction } from '../hooks/useAction.js';
 import { useAppData } from '../context/AppDataContext.jsx';
 import DataTable from '../components/DataTable.jsx';
-import { AsyncBlock, Empty, Field, HospitalSelect, Loading, Modal, PageHeader, Panel, Select } from '../components/ui.jsx';
+import { AsyncBlock, ConfirmDialog, Empty, Field, HospitalSelect, Loading, Modal, PageHeader, Panel, Select } from '../components/ui.jsx';
 import { PriorityBadge, StatusBadge } from '../components/Badges.jsx';
 import { fmtDateTime, fmtMinutes } from '../utils/format.js';
 
@@ -101,6 +101,7 @@ function LiveSuggestions({ state, onChanged }) {
   const { data, loading, error, reload } = state;
   const { run, busy } = useAction();
   const [showAll, setShowAll] = useState(false);
+  const [moving, setMoving] = useState(null);
   const items = data?.items || [];
   const shown = showAll ? items : items.slice(0, 6);
   const updated = data ? new Date(data.generated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
@@ -108,6 +109,13 @@ function LiveSuggestions({ state, onChanged }) {
   const allocate = async (s) => {
     const res = await run(() => api.beds.allocate(s.bed_id, { patient_id: s.patient_id, notes: 'Accepted live suggestion' }),
       `Bed ${s.bed_number} allocated to ${s.full_name}.`);
+    if (res.ok) onChanged(); else reload({ silent: true });
+  };
+  const transfer = async () => {
+    const s = moving;
+    const res = await run(() => api.coordination.transfer({ patient_id: s.patient_id, to_hospital_id: s.to_hospital_id }),
+      (r) => (r.bed_number ? `${r.patient_name} moved to ${r.to_hospital_name}, bed ${r.bed_number}.` : `${r.patient_name} moved to ${r.to_hospital_name}.`));
+    setMoving(null);
     if (res.ok) onChanged(); else reload({ silent: true });
   };
 
@@ -123,7 +131,7 @@ function LiveSuggestions({ state, onChanged }) {
                 <thead><tr><th>#</th><th>Patient</th><th>Priority</th><th>Why</th><th>Waiting</th><th>Suggestion</th><th /></tr></thead>
                 <tbody>
                   {shown.map((s, i) => (
-                    <tr key={s.patient_id}>
+                    <tr key={s.patient_id} className={s.incoming ? 'row-incoming' : undefined}>
                       <td className="muted">{i + 1}</td>
                       <td><div className="cell-main">{s.full_name}</div><div className="cell-sub">{s.patient_code} · {s.hospital_name}</div></td>
                       <td><PriorityBadge level={s.priority_level} score={s.priority_score} /></td>
@@ -131,12 +139,18 @@ function LiveSuggestions({ state, onChanged }) {
                       <td className="nowrap small">{fmtMinutes(s.waiting_time_minutes)}</td>
                       <td className="small">
                         {s.action === 'allocate' && <>{s.required_bed_type} bed <b>{s.bed_number}</b> · {s.ward}</>}
-                        {s.action === 'transfer' && <>No free {s.required_bed_type} bed here. Transfer to <b>{s.to_hospital_name}</b> ({s.distance_km} km, {s.spare} spare)</>}
+                        {s.action === 'transfer' && !s.incoming && <>No free {s.required_bed_type} bed here. Transfer to <b>{s.to_hospital_name}</b> ({s.distance_km} km, {s.spare} spare)</>}
+                        {s.incoming && <><span className="badge badge-info">Incoming</span> from <b>{s.hospital_name}</b> for a {s.required_bed_type} bed here ({s.distance_km} km)</>}
                         {s.action === 'wait' && <span className="muted">Keep in queue: no spare {s.required_bed_type} bed in the network</span>}
                       </td>
                       <td className="actions">
                         {s.action === 'allocate' && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => allocate(s)}>Allocate</button>}
-                        {s.action === 'transfer' && <Link className="btn btn-sm" to={`/coordination?patient=${s.patient_id}`}>Plan transfer</Link>}
+                        {s.action === 'transfer' && (
+                          <>
+                            <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => setMoving(s)}>Transfer</button>
+                            <Link className="btn btn-sm btn-ghost" to={`/coordination?patient=${s.patient_id}`}>Compare</Link>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -151,6 +165,9 @@ function LiveSuggestions({ state, onChanged }) {
           </>
         )}
       </AsyncBlock>
+      <ConfirmDialog open={!!moving} busy={busy} title="Transfer patient" confirmLabel="Transfer"
+        message={moving ? `Move ${moving.full_name} from ${moving.hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed here is freed, a free ${moving.required_bed_type} bed there is allocated, and the transfer is logged as an accepted recommendation.` : ''}
+        onConfirm={transfer} onCancel={() => setMoving(null)} />
     </Panel>
   );
 }

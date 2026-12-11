@@ -783,3 +783,4 @@ dl.details dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .live-pill i { animation: none; } }
 .suggest-table td { vertical-align: middle; }
 .suggest-panel { margin-bottom: 18px; }
+.row-incoming td { background: var(--info-soft); }
