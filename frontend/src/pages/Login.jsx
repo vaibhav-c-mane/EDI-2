@@ -69,7 +69,6 @@ export default function Login({ onEnter }) {
           <button className="lp-btn" type="submit" disabled={busy}>
             <span>{going ? 'Welcome' : busy ? 'Signing in…' : 'Log in'} <ArrowRight size={16} /></span>
           </button>
-          <p className="lp-hint">Roles: admin · staff · viewer. Accounts are created by an admin.</p>
         </form>
       </main>
 
