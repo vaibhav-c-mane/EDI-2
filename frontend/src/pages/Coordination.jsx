@@ -19,7 +19,7 @@ export default function Coordination() {
     <>
       <PageHeader title="Hospital coordination" description="When a hospital lacks a bed or resource, other hospitals with spare capacity are ranked with the reasons behind each score. Bed transfers also look 2 days ahead with the live demand forecast, so a hospital likely to fill up tomorrow (a boomerang transfer) loses up to 30 points." />
       <div className="notice warn" style={{ marginBottom: 16 }}>
-        Recommendations only. Saving or accepting one never moves a patient or resource. Transfers must be arranged by authorised staff.
+        Recommendations are never carried out on their own. A patient moves only when staff press Transfer and confirm.
       </div>
       <div className="stack">
         <div className="grid-main-side" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,2fr)' }}>
@@ -156,6 +156,13 @@ function CapacitySearch() {
 function SavedRecommendations({ recs }) {
   const { run, busy } = useAction();
   const [deciding, setDeciding] = useState(null);
+  const [moving, setMoving] = useState(null);
+  const transfer = async () => {
+    const r = moving;
+    const res = await run(() => api.coordination.transfer({ patient_id: r.patient_id, to_hospital_id: r.to_hospital_id, recommendation_id: r.id }),
+      (out) => out.message);
+    if (res.ok) { setMoving(null); recs.reload({ silent: true }); }
+  };
   const decide = async () => {
     const res = await run(() => api.coordination.decide(deciding.rec.id, { status: deciding.status }), `Recommendation ${deciding.status.toLowerCase()}.`);
     if (res.ok) { setDeciding(null); recs.reload({ silent: true }); }
@@ -169,11 +176,14 @@ function SavedRecommendations({ recs }) {
           { key: 'need', label: 'Need', render: (r) => (r.need_type === 'Resource' ? `${r.need_detail} × ${r.quantity}` : r.need_type) },
           { key: 'route', label: 'From → to', render: (r) => <>{r.from_hospital_name}<div className="cell-sub">to {r.to_hospital_name} ({r.distance_km} km)</div></> },
           { key: 'score', label: 'Score', align: 'right' },
-          { key: 'status', label: 'Status', render: (r) => <><StatusBadge value={r.status} />{r.decision_note && <div className="cell-sub">{r.decision_note}</div>}</> },
-          { key: 'actions', label: '', className: 'actions', render: (r) => (r.status !== 'Proposed' ? null : (
+          { key: 'status', label: 'Status', render: (r) => <><StatusBadge value={r.transferred ? 'Transferred' : r.status} />{r.decision_note && <div className="cell-sub">{r.decision_note}</div>}</> },
+          { key: 'actions', label: '', className: 'actions', render: (r) => (r.status === 'Rejected' || r.transferred ? null : (
             <>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDeciding({ rec: r, status: 'Accepted' })}>Accept</button>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDeciding({ rec: r, status: 'Rejected' })}>Reject</button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => setMoving(r)}>Transfer</button>
+              {r.status === 'Proposed' && <>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDeciding({ rec: r, status: 'Accepted' })}>Accept</button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDeciding({ rec: r, status: 'Rejected' })}>Reject</button>
+              </>}
             </>
           )) },
         ]} />
@@ -181,8 +191,11 @@ function SavedRecommendations({ recs }) {
       <ConfirmDialog open={!!deciding} busy={busy} tone={deciding?.status === 'Rejected' ? 'danger' : 'primary'}
         title={deciding ? `${deciding.status === 'Accepted' ? 'Accept' : 'Reject'} recommendation` : ''}
         confirmLabel={deciding?.status === 'Accepted' ? 'Accept' : 'Reject'}
-        message={deciding ? `${deciding.status === 'Accepted' ? 'Accept' : 'Reject'} the recommendation to use ${deciding.rec.to_hospital_name} for ${deciding.rec.patient_name}? This only records the decision; no patient or resource is moved automatically.` : ''}
+        message={deciding ? `${deciding.status === 'Accepted' ? 'Accept' : 'Reject'} the recommendation to use ${deciding.rec.to_hospital_name} for ${deciding.rec.patient_name}? This only records the decision; use Transfer to move the patient.` : ''}
         onConfirm={decide} onCancel={() => setDeciding(null)} />
+      <ConfirmDialog open={!!moving} busy={busy} title="Transfer patient" confirmLabel="Transfer"
+        message={moving ? `Move ${moving.patient_name} from ${moving.from_hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed is freed, a free bed of the right type at ${moving.to_hospital_name} is allocated, and this recommendation is marked Accepted.` : ''}
+        onConfirm={transfer} onCancel={() => setMoving(null)} />
     </Panel>
   );
 }

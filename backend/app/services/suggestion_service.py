@@ -12,6 +12,8 @@ priority order (ties: longest wait first) and each one is matched to:
   3. "keep in queue" when no spare bed exists anywhere.
 
 Nothing is allocated or transferred automatically: staff accept a suggestion.
+When the list is filtered to one hospital, patients suggested for transfer INTO that
+hospital are included too, marked "incoming", so the target sees who is coming.
 """
 from typing import Optional
 
@@ -86,5 +88,8 @@ def live_suggestions(db: Session, hospital_id: Optional[int] = None, limit: int 
                 item.update(action="wait")
         if hospital_id is None or p.hospital_id == hospital_id:
             items.append(item)
+        elif item.get("action") == "transfer" and item.get("to_hospital_id") == hospital_id:
+            # Shown at the target too, so its staff see who is about to arrive.
+            items.append({**item, "incoming": True})
 
     return {"generated_at": utcnow(), "waiting_for_bed": len(items), "items": items[:limit]}

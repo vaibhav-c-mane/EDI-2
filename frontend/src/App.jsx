@@ -16,6 +16,7 @@ import Reports from './pages/Reports.jsx';
 import Prediction from './pages/Prediction.jsx';
 import ResearchResults from './pages/ResearchResults.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Users from './pages/Users.jsx';
 import Login from './pages/Login.jsx';
 import EnterDoors from './components/EnterDoors.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="prediction" element={<Prediction />} />
         <Route path="research" element={<ResearchResults />} />
+        <Route path="users" element={<Users />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
