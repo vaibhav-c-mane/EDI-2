@@ -2,6 +2,7 @@
 
     uvicorn app.main:app --reload --port 8000
 """
+import os
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -43,6 +44,15 @@ def start_live_wait_clock() -> None:
         start_wait_clock()
 
 
+@app.on_event("startup")
+def start_forecast_refresher() -> None:
+    """Keep the live forecast warm in the background, so the Beds page's live suggestions can
+    look ahead (boomerang risk) without waiting for the model. FORECAST_WARMUP=false disables."""
+    if os.getenv("FORECAST_WARMUP", "true").lower() != "false":
+        from app.services.coordination_service import start_forecast_refresher as start
+        start()
+
+
 # Paths reachable without logging in.
 PUBLIC_PATHS = {"/api/health", "/api/auth/login"}
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -64,7 +74,14 @@ async def require_login(request: Request, call_next):
     if payload.get("role") == "viewer" and request.method not in READ_METHODS:
         return JSONResponse(status_code=403, content={"detail": "Viewer accounts cannot change data."})
     request.state.user = payload
-    return await call_next(request)
+    response = await call_next(request)
+    if request.method not in READ_METHODS and response.status_code < 400:
+        # Audit trail: who changed what, and when (services/activity_service.py).
+        from starlette.concurrency import run_in_threadpool
+        from app.services.activity_service import record
+        await run_in_threadpool(record, payload.get("sub", "?"), payload.get("role", "?"),
+                                request.method, path, response.status_code)
+    return response
 
 
 app.add_middleware(

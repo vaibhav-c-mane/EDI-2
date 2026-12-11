@@ -21,3 +21,4 @@ npm-debug.log*
 Thumbs.db
 .DS_Store
 research/results/real_gap1_predictions.csv
+.pytest_cache/

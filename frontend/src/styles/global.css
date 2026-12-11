@@ -784,3 +784,4 @@ dl.details dd { margin: 0; }
 .suggest-table td { vertical-align: middle; }
 .suggest-panel { margin-bottom: 18px; }
 .row-incoming td { background: var(--info-soft); }
+.panel-gap { margin-top: 18px; }
