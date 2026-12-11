@@ -26,11 +26,45 @@ def _public(u: User) -> dict:
     return {"id": u.id, "username": u.username, "full_name": u.full_name, "role": u.role}
 
 
+# Brute-force protection: after MAX_FAILED wrong passwords for one username FROM ONE DEVICE
+# (IP address) within LOCK_SECONDS, that username is locked on that device for LOCK_SECONDS.
+# Keyed by IP too, so a stranger guessing cannot lock the real user out everywhere.
+# Kept in memory; a restart clears it.
+MAX_FAILED = 5
+LOCK_SECONDS = 15 * 60
+_failed: dict[str, list[float]] = {}
+
+
+def _key(username: str, request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip = forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")
+    return f"{username.lower()}|{ip}"
+
+
+def _recent_failures(key: str) -> list[float]:
+    import time
+    cutoff = time.time() - LOCK_SECONDS
+    times = [t for t in _failed.get(key, []) if t > cutoff]
+    _failed[key] = times
+    return times
+
+
 @router.post("/login")
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    import time
+    key = _key(body.username, request)
+    failures = _recent_failures(key)
+    if len(failures) >= MAX_FAILED:
+        wait = int((failures[0] + LOCK_SECONDS - time.time()) // 60) + 1
+        raise HTTPException(status_code=429, detail=f"Too many wrong passwords. Try again in {wait} min, "
+                                                    "or ask the admin to reset your password.")
     user = db.scalar(select(User).where(User.username == body.username))
     if user is None or not verify_password(body.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Wrong username or password.")
+        failures.append(time.time())
+        left = MAX_FAILED - len(failures)
+        raise HTTPException(status_code=401, detail="Wrong username or password." + (
+            f" {left} attempt{'s' if left != 1 else ''} left before a 15-minute lock." if left <= 2 else ""))
+    _failed.pop(key, None)
     return {"access_token": create_token(user.username, user.role), "token_type": "bearer", "user": _public(user)}
 
 
@@ -92,6 +126,8 @@ def reset_password(user_id: int, body: ResetIn, request: Request, db: Session = 
         raise HTTPException(status_code=404, detail="User not found.")
     user.password_hash = hash_password(body.new_password)
     db.commit()
+    for k in [k for k in _failed if k.startswith(f"{user.username.lower()}|")]:
+        _failed.pop(k, None)  # a reset also lifts any lock on this user
     return {"message": f"Password reset for {user.username}."}
 
 

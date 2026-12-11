@@ -31,6 +31,9 @@ def test_transfer_moves_patient_and_allocates_bed(client, admin, full_icu_patien
     assert r.status_code == 200, r.text
     out = r.json()
     assert out["bed_number"] and out["patient_status"] == "Admitted"
+    if out["ambulance"]:
+        amb = [a for a in client.get("/api/ambulances", headers=admin).json() if a["vehicle_number"] == out["ambulance"]]
+        assert amb and amb[0]["status"] == "On-Trip"
 
     p = client.get(f"/api/patients/{patient['id']}", headers=admin).json()
     assert p["hospital_id"] == target and p["status"] == "Admitted"

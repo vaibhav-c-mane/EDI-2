@@ -359,8 +359,8 @@ def transfer_patient(db: Session, patient_id: int, to_hospital_id: int,
     In one transaction: the patient's bed at the current hospital is freed, reusable
     equipment (ventilators, monitors, ...) goes back to that hospital's stock, the patient
     is registered at the target hospital, the first free bed of the right type there is
-    allocated (if none is free they wait in the target's queue), and the recommendation is
-    recorded as Accepted (a new one is saved if the transfer did not start from one).
+    allocated (if none is free they wait in the target's queue), a free ambulance is
+    dispatched (marked On-Trip), and the recommendation is recorded as Accepted (a new one is saved if the transfer did not start from one).
     """
     from app.models import Bed, BedAllocationLog, Resource, ResourceAllocation
     from app.services.bed_service import release_bed_record
@@ -459,12 +459,29 @@ def transfer_patient(db: Session, patient_id: int, to_hospital_id: int,
                                     action="ALLOCATE", notes=f"Transfer from {from_name}"))
     apply_priority(patient)
 
-    # 5. Record the decision.
+    # 5. Dispatch an ambulance: a free one at the sending hospital first (ALS for ICU patients
+    #    when there is one), else one from the receiving hospital. Staff set it back to
+    #    Available on the Ambulances page when the trip is over.
+    from app.models import Ambulance
+    free = db.scalars(select(Ambulance).where(Ambulance.status == "Available",
+                                              Ambulance.hospital_id.in_([from_id, to_hospital_id]))
+                      .with_for_update(skip_locked=True)).all()
+    order = lambda a: (a.hospital_id != from_id,
+                       a.ambulance_type != ("ALS" if bed_type == "ICU" else a.ambulance_type),
+                       a.vehicle_number)
+    ambulance = min(free, key=order) if free else None
+    if ambulance:
+        ambulance.status = "On-Trip"
+        ambulance.current_location = f"Transfer {patient.patient_code}: {from_name} to {to_name}"[:150]
+
+    # 6. Record the decision.
     rec.status = "Accepted"
     rec.decided_at = utcnow()
     rec.decision_note = (f"Transferred: patient moved from {from_name}"
-                         + (f" and bed {new_bed.bed_number} allocated." if new_bed
-                            else "; waiting for a bed at the new hospital." if bed_type else "."))
+                         + (f" and bed {new_bed.bed_number} allocated" if new_bed
+                            else "; waiting for a bed at the new hospital" if bed_type else "")
+                         + (f"; ambulance {ambulance.vehicle_number} dispatched." if ambulance
+                            else "; no free ambulance, arrange transport manually."))
     commit_with_alert_sync(db)
     db.refresh(rec)
     return {
@@ -473,4 +490,5 @@ def transfer_patient(db: Session, patient_id: int, to_hospital_id: int,
         "to_hospital_id": to_hospital_id, "to_hospital_name": to_name,
         "bed_number": new_bed.bed_number if new_bed else None,
         "patient_status": patient.status, "recommendation_id": rec.id, "message": rec.decision_note,
+        "ambulance": ambulance.vehicle_number if ambulance else None,
     }
