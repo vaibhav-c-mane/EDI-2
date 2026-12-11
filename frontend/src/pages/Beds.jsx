@@ -114,7 +114,7 @@ function LiveSuggestions({ state, onChanged }) {
   const transfer = async () => {
     const s = moving;
     const res = await run(() => api.coordination.transfer({ patient_id: s.patient_id, to_hospital_id: s.to_hospital_id }),
-      (r) => (r.bed_number ? `${r.patient_name} moved to ${r.to_hospital_name}, bed ${r.bed_number}.` : `${r.patient_name} moved to ${r.to_hospital_name}.`));
+      (r) => `${r.patient_name} moved to ${r.to_hospital_name}${r.bed_number ? `, bed ${r.bed_number}` : ''}${r.ambulance ? `; ambulance ${r.ambulance} dispatched` : '; no free ambulance, arrange transport'}.`);
     setMoving(null);
     if (res.ok) onChanged(); else reload({ silent: true });
   };
@@ -166,7 +166,7 @@ function LiveSuggestions({ state, onChanged }) {
         )}
       </AsyncBlock>
       <ConfirmDialog open={!!moving} busy={busy} title="Transfer patient" confirmLabel="Transfer"
-        message={moving ? `Move ${moving.full_name} from ${moving.hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed here is freed, a free ${moving.required_bed_type} bed there is allocated, and the transfer is logged as an accepted recommendation.` : ''}
+        message={moving ? `Move ${moving.full_name} from ${moving.hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed here is freed, a free ${moving.required_bed_type} bed there is allocated, a free ambulance is dispatched, and the transfer is logged as an accepted recommendation.` : ''}
         onConfirm={transfer} onCancel={() => setMoving(null)} />
     </Panel>
   );

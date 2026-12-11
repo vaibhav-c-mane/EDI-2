@@ -194,7 +194,7 @@ function SavedRecommendations({ recs }) {
         message={deciding ? `${deciding.status === 'Accepted' ? 'Accept' : 'Reject'} the recommendation to use ${deciding.rec.to_hospital_name} for ${deciding.rec.patient_name}? This only records the decision; use Transfer to move the patient.` : ''}
         onConfirm={decide} onCancel={() => setDeciding(null)} />
       <ConfirmDialog open={!!moving} busy={busy} title="Transfer patient" confirmLabel="Transfer"
-        message={moving ? `Move ${moving.patient_name} from ${moving.from_hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed is freed, a free bed of the right type at ${moving.to_hospital_name} is allocated, and this recommendation is marked Accepted.` : ''}
+        message={moving ? `Move ${moving.patient_name} from ${moving.from_hospital_name} to ${moving.to_hospital_name} (${moving.distance_km} km)? Their bed is freed, a free bed of the right type at ${moving.to_hospital_name} is allocated, a free ambulance is dispatched, and this recommendation is marked Accepted.` : ''}
         onConfirm={transfer} onCancel={() => setMoving(null)} />
     </Panel>
   );
