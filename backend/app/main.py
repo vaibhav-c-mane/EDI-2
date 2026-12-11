@@ -35,6 +35,14 @@ def create_new_tables() -> None:
         print(f"[startup] could not create missing tables: {exc}")
 
 
+@app.on_event("startup")
+def start_live_wait_clock() -> None:
+    """Waiting patients' waiting time goes up with real time (services/wait_clock.py)."""
+    if settings.LIVE_WAIT_CLOCK:
+        from app.services.wait_clock import start_wait_clock
+        start_wait_clock()
+
+
 # Paths reachable without logging in.
 PUBLIC_PATHS = {"/api/health", "/api/auth/login"}
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}

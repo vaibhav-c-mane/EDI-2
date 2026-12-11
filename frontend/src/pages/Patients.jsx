@@ -40,6 +40,11 @@ export default function Patients() {
   const search = useDebounced(filters.search, 300);
   const query = { ...filters, search };
   const { data, loading, error, reload } = useApi(() => api.patients.list(query), [JSON.stringify(query)]);
+  // Waiting time goes up with real time on the server, so refresh the list every minute.
+  useEffect(() => {
+    const timer = setInterval(() => reload({ silent: true }), 60000);
+    return () => clearInterval(timer);
+  }, [reload]);
   const [editing, setEditing] = useState(undefined); // undefined = closed, null = new
   const [viewing, setViewing] = useState(null);
   const [discharging, setDischarging] = useState(null);
