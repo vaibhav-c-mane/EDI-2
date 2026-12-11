@@ -17,3 +17,7 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false   # password for the first admin login
+      - key: STAFF_PASSWORD
+        sync: false   # password for the demo "staff" login (or set DEMO_ACCOUNTS=false)
+      - key: VIEWER_PASSWORD
+        sync: false   # password for the demo "viewer" login

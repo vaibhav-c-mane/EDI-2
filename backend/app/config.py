@@ -33,6 +33,13 @@ class Settings:
     AUTH_ENABLED: bool = os.getenv("AUTH_ENABLED", "true").lower() != "false"
     ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
+    # Ready-made staff and viewer logins so every role can be tried. Created only if the username
+    # does not exist yet; set DEMO_ACCOUNTS=false (or your own passwords) before going public.
+    DEMO_ACCOUNTS: bool = os.getenv("DEMO_ACCOUNTS", "true").lower() != "false"
+    STAFF_USERNAME: str = os.getenv("STAFF_USERNAME", "staff")
+    STAFF_PASSWORD: str = os.getenv("STAFF_PASSWORD", "staff123")
+    VIEWER_USERNAME: str = os.getenv("VIEWER_USERNAME", "viewer")
+    VIEWER_PASSWORD: str = os.getenv("VIEWER_PASSWORD", "viewer123")
 
 
 settings = Settings()
