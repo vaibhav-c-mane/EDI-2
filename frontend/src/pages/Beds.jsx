@@ -139,7 +139,7 @@ function LiveSuggestions({ state, onChanged }) {
                       <td className="nowrap small">{fmtMinutes(s.waiting_time_minutes)}</td>
                       <td className="small">
                         {s.action === 'allocate' && <>{s.required_bed_type} bed <b>{s.bed_number}</b> · {s.ward}</>}
-                        {s.action === 'transfer' && !s.incoming && <>No free {s.required_bed_type} bed here. Transfer to <b>{s.to_hospital_name}</b> ({s.distance_km} km, {s.spare} spare)</>}
+                        {s.action === 'transfer' && !s.incoming && <>No free {s.required_bed_type} bed here. Transfer to <b>{s.to_hospital_name}</b> ({s.distance_km} km, {s.spare} spare{s.boomerang_risk != null && `, ${Math.round(s.boomerang_risk * 100)}% risk it fills up in 2 days`})</>}
                         {s.incoming && <><span className="badge badge-info">Incoming</span> from <b>{s.hospital_name}</b> for a {s.required_bed_type} bed here ({s.distance_km} km)</>}
                         {s.action === 'wait' && <span className="muted">Keep in queue: no spare {s.required_bed_type} bed in the network</span>}
                       </td>

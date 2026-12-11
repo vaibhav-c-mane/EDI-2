@@ -211,6 +211,14 @@ export default function TopNav({ open, onToggle }) {
             <button type="button" className="menu-item" disabled={busy} onClick={() => rescan(() => {})}>
               <span className="menu-ico"><ScanSearch size={15} /></span>Run shortage scan
             </button>
+            <button type="button" className="menu-item" onClick={() => { onToggle(); setPwOpen(true); }}>
+              <span className="menu-ico"><KeyRound size={15} /></span>Change password
+            </button>
+            {user?.role === 'admin' && (
+              <Link to="/users" className="menu-item" onClick={onToggle}>
+                <span className="menu-ico"><UserCog size={15} /></span>Users
+              </Link>
+            )}
             <button type="button" className="menu-item" onClick={logout}>
               <span className="menu-ico"><LogOut size={15} /></span>Log out ({user?.username})
             </button>

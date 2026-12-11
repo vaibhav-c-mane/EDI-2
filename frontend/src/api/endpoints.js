@@ -98,6 +98,7 @@ export const api = {
     create: (body) => post('/auth/users', body),
     resetPassword: (id, newPassword) => post(`/auth/users/${id}/reset-password`, { new_password: newPassword }),
     remove: (id) => del(`/auth/users/${id}`),
+    activity: (params) => get('/auth/activity', params),
     changeMyPassword: (current, next) => post('/auth/change-password', { current_password: current, new_password: next }),
   },
   reports: { summary: () => get('/reports/summary') },
