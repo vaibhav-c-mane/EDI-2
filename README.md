@@ -1,17 +1,24 @@
 # AI-Based Predictive Healthcare Resource Allocation and Demand Forecasting System
 
-EDI Mid-Semester Project — React + FastAPI + PostgreSQL, runs fully locally on Windows 11.
+EDI Project (End-Semester, AY 2026-27) — "HRA". React + FastAPI + PostgreSQL. Runs locally on
+Windows 11 and online (Neon + Render + Vercel).
 
-A web system for a network of hospitals that prioritises patients with an explainable score,
-allocates beds and medical resources without double-booking or negative stock, detects
-shortages automatically, and recommends other hospitals with spare capacity. A Phase-2
-prototype page shows where demand forecasting will be added.
+A web system for a network of hospitals that:
 
-> **Mid-semester scope:** everything is functional and connected to PostgreSQL except the
-> Prediction Module, which is a clearly labelled prototype. *Actual ML model will be trained and
-> integrated during the End-Semester phase. Current values are demonstration data.*
+- ranks patients with an explainable 0-100 **priority score** (a reason for every point; waiting time counts up live);
+- allocates **beds and medical resources** without double-booking or negative stock;
+- detects **shortages** and raises alerts automatically;
+- recommends **other hospitals** (capacity, distance, load, transport, and a 2-day forecast look-ahead for
+  "boomerang" risk) and, after staff confirm, **carries out the transfer**: frees the old bed, allocates a
+  bed at the target and dispatches a free ambulance;
+- **forecasts demand** 1-7 days ahead with a censoring-aware model trained on real hospital data, with a
+  calibrated probability of shortage;
+- has login with roles (admin / staff / viewer), an admin **Users** page, change password, a lock after
+  5 wrong passwords, and a **who-did-what activity log**.
 
-All patient, staff and hospital data in this project is **fictional**.
+The five research gaps and their results are in [docs/09_research_gaps_results.md](docs/09_research_gaps_results.md).
+Demo hospitals, patients and staff are **fictional**; the forecasting model is trained on real public
+data (Italian Civil Protection, CC-BY-4.0).
 
 ---
 
@@ -44,8 +51,8 @@ healthcare-resource-allocation/
 │   │   ├── api/                 Axios client + one function per endpoint
 │   │   ├── context/             toasts, shared options/hospitals/alert counts
 │   │   ├── hooks/               useApi (loading/error), useAction (writes + toasts)
-│   │   ├── components/          layout, sidebar, tables, modals, badges, patient form
-│   │   ├── pages/               one file per module (13 pages)
+│   │   ├── components/          layout, top bar, tables, modals, badges, patient form
+│   │   ├── pages/               one file per module (16 pages)
 │   │   ├── styles/global.css    design tokens and all styles
 │   │   └── utils/               formatting and chart colours
 │   ├── index.html
@@ -177,10 +184,10 @@ Keep uvicorn running. Open a **second** PowerShell window:
 ```powershell
 cd backend
 .\venv\Scripts\Activate.ps1
-python scripts/verify_backend.py
+python scripts/verify_backend.py      # asks for the admin password (or set HRA_PASSWORD)
 ```
 
-Expected ending: `Result: 27 passed, 0 failed` (exact count may vary slightly).
+Expected ending: `Result: 29 passed, 0 failed` (exact count may vary slightly).
 The script only reads data or attempts operations that must be **rejected**
 (occupied bed, invalid patient/hospital, negative stock, over-allocation), so your data is unchanged.
 
@@ -188,7 +195,7 @@ The script only reads data or attempts operations that must be **rejected**
 
 | Step | Expected result |
 |---|---|
-| Open the Dashboard | 9 KPIs (Open alerts = 8); "Needs attention now" shows the most severe open alerts; charts show 5 hospitals; sidebar footer says *Connected to PostgreSQL* |
+| Open the Dashboard | Greeting with live counts, hero card, KPI cards, admission trend, hospital performance, critical alerts, 7-day shortage outlook, network charts |
 | Patients → Register patient, enter age 80, severity Critical, SpO₂ 82 | Priority preview updates live to Critical with reasons; saving shows a success message and the patient appears at the top |
 | Patients → View on any patient | Score, level and a reason for every point |
 | Beds → pick *Lakeside District* → click a free ICU bed | Only eligible patients are listed (Anil Sawant); allocate works and the tile turns *Occupied* |
@@ -199,7 +206,9 @@ The script only reads data or attempts operations that must be **rejected**
 | Shortages & alerts → Resolve on an ICU alert | Rejected with an explanation (the shortage still exists); *Acknowledge* works |
 | Doctors & nurses → Nurses → set a Lakeside nurse to *Available* | The Lakeside nurse-shortage alert changes from Critical to Warning |
 | Reports → CSV buttons | Each downloads a `.csv` file; *Print report* gives a printable page |
-| Prediction module | Dashed demo charts and the End-Semester disclaimer |
+| Beds → Live suggestions → *Transfer* on a patient with no free bed | Patient moves to the suggested hospital, gets a bed there and an ambulance is dispatched; filter Beds to the target hospital to see *Incoming* rows |
+| Demand forecast | Live 7-day forecast of the app's own hospitals with shortage probability; switch to the real Italian regions |
+| Account menu → Users (admin) | Add a user, reset a password; *Recent activity* lists who changed what |
 
 To restore the original demo data at any time: `python -m app.init_db --reset --seed` (in `backend/`).
 
@@ -212,6 +221,21 @@ psql -U healthcare_user -d healthcare_db -f database/verification_queries.sql
 The consistency queries in section 6 of that file must return zero rows.
 
 ---
+
+## Automated tests
+
+24+ backend tests (priority score, login and roles, password change/reset and lock, double booking,
+shortage scan, suggestions, transfers, activity log) run on a separate throw-away database, and GitHub
+Actions runs them plus the frontend build on every push (`.github/workflows/tests.yml`).
+
+```powershell
+psql -U postgres -c "CREATE DATABASE healthcare_test OWNER healthcare_user"
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests refuse to run on a database whose name does not contain `test`, so they never touch real data.
 
 ## Documentation
 
@@ -292,7 +316,9 @@ All results are simulation findings on synthetic data.
 Every API route now requires a login. `python -m app.init_db --reset --seed` creates the first admin
 from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env` (defaults `admin` / `admin123` for local demos;
 change them, and set a long random `SECRET_KEY`, before deploying). Roles: **admin** (also manages
-users via `POST /api/auth/users`), **staff** (read and change data), **viewer** (read only).
+users on the **Users** page), **staff** (read and change data), **viewer** (read only). Every user can
+change their own password from the account menu; 5 wrong passwords lock that username on that device
+for 15 minutes.
 Set `AUTH_ENABLED=false` only for local debugging.
 
 ## Real-data model
