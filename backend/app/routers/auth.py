@@ -60,6 +60,55 @@ def create_user(body: UserIn, request: Request, db: Session = Depends(get_db)):
     return _public(user)
 
 
+class PasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=200)
+
+
+class ResetIn(BaseModel):
+    new_password: str = Field(min_length=8, max_length=200)
+
+
+@router.post("/change-password")
+def change_password(body: PasswordIn, request: Request, db: Session = Depends(get_db)):
+    """Any signed-in user changes their own password (the current one is checked first)."""
+    user = db.scalar(select(User).where(User.username == request.state.user["sub"]))
+    if user is None:
+        raise HTTPException(status_code=401, detail="User no longer exists.")
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is wrong.")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"message": "Password changed."}
+
+
+@router.post("/users/{user_id}/reset-password")
+def reset_password(user_id: int, body: ResetIn, request: Request, db: Session = Depends(get_db)):
+    """Admin sets a new password for a user who forgot theirs. Hashes cannot be reversed,
+    so a forgotten password is never recovered, only replaced."""
+    _require_admin(request)
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"message": f"Password reset for {user.username}."}
+
+
+@router.delete("/users/{user_id}", status_code=204)
+def delete_user(user_id: int, request: Request, db: Session = Depends(get_db)):
+    _require_admin(request)
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if user.username == request.state.user.get("sub"):
+        raise HTTPException(status_code=409, detail="You cannot delete your own account.")
+    if user.role == "admin" and len(db.scalars(select(User).where(User.role == "admin")).all()) <= 1:
+        raise HTTPException(status_code=409, detail="The last admin cannot be deleted.")
+    db.delete(user)
+    db.commit()
+
+
 def _require_admin(request: Request):
     if request.state.user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Only an admin can manage users.")
