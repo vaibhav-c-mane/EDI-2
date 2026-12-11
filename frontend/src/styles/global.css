@@ -111,15 +111,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.9);
 }
 .brand { display: flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; flex-shrink: 0; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff;
-  display: grid; place-items: center; flex-shrink: 0; position: relative; overflow: hidden;
-}
-.brand-mark::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, rgba(127, 199, 154, 0.55), transparent 55%);
-}
-.brand-mark svg { position: relative; z-index: 1; }
+.brand-mark { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; }
+.brand-mark svg { display: block; }
 .brand-title { font-weight: 700; font-size: 1.02rem; line-height: 1.1; letter-spacing: -0.02em; }
 .brand-sub { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.01em; }
 
@@ -424,7 +417,8 @@ dl.details dd { margin: 0; }
 .lp { position: fixed; inset: 0; background: #f3f1ee; overflow: hidden; color: #111; }
 .lp-nav { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; padding: 0 24px; z-index: 5; transition: opacity 0.4s 0.3s; }
 .lp-logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.02em; }
-.lp-mark { width: 30px; height: 30px; border-radius: 8px; background: #111; color: #fff; display: grid; place-items: center; }
+.lp-mark { width: 32px; height: 32px; display: grid; place-items: center; }
+.lp-mark svg { display: block; }
 .lp-status { margin-left: auto; display: flex; gap: 16px; align-items: center; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #555; }
 .lp-status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 .lp-status i.ok { background: #2fb36b; box-shadow: 0 0 0 3px rgba(47, 179, 107, 0.2); }

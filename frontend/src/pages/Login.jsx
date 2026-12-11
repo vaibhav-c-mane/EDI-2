@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import client, { errorMessage } from '../api/client.js';
 import LoginPanels from '../components/LoginPanels.jsx';
 import heroObject from '../assets/hra-object.png';
+import Logo from '../components/Logo.jsx';
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,9 +43,7 @@ export default function Login({ onEnter }) {
   return (
     <div className={`lp ${going ? 'go' : ''}`}>
       <header className="lp-nav">
-        <div className="lp-logo"><span className="lp-mark" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 18 18"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" fill="currentColor" /></svg>
-        </span>HRA</div>
+        <div className="lp-logo"><span className="lp-mark" aria-hidden="true"><Logo size={32} /></span>HRA</div>
         <div className="lp-status">
           {health && <span><i className={dbUp ? 'ok' : 'down'} />{dbUp ? 'Database connected' : 'Backend offline'}</span>}
           {health?.version && <span>v{health.version.split('-')[0]}</span>}

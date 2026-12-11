@@ -8,6 +8,7 @@ import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/endpoints.js';
 import { useAction } from '../hooks/useAction.js';
+import Logo from './Logo.jsx';
 
 /* Every route of the app, grouped. Primary items are pills in the top bar; the rest live in
    the "Analytics" and "More" menus on desktop and in the drawer on tablet / mobile. */
@@ -103,7 +104,7 @@ export default function TopNav({ open, onToggle }) {
         <div className="topbar-row">
           <Link to="/" className="brand" aria-label="HRA home">
             <div className="brand-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 18 18"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" fill="currentColor" /></svg>
+              <Logo size={34} />
             </div>
             <div>
               <div className="brand-title">HRA</div>
