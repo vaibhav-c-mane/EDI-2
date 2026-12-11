@@ -376,8 +376,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bed-tile .bed-who { font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bed-tile.Available { background: linear-gradient(160deg, #fff 40%, var(--accent-green-soft)); }
 .bed-tile.Available::before { background: #3fa56a; }
-.bed-tile.Occupied { background: linear-gradient(160deg, #fff 40%, var(--accent-blue-soft)); }
-.bed-tile.Occupied::before { background: var(--accent-blue); }
+.bed-tile.Occupied { background: linear-gradient(160deg, #fff 40%, var(--critical-soft)); }
+.bed-tile.Occupied::before { background: #e5484d; }
 .bed-tile.Maintenance { background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 6px, var(--surface-alt) 6px, var(--surface-alt) 12px); }
 .legend { display: flex; gap: 14px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }

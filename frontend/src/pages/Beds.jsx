@@ -48,7 +48,7 @@ export default function Beds() {
         <Field label="Status"><Select value={filters.status} onChange={set('status')} options={options?.bed_statuses || []} placeholder="Any" /></Field>
         <div className="legend" style={{ marginLeft: 'auto', paddingBottom: 8 }}>
           <span><i style={{ background: 'var(--low)' }} />Available</span>
-          <span><i style={{ background: 'var(--info)' }} />Occupied</span>
+          <span><i style={{ background: '#e5484d' }} />Occupied</span>
           <span><i style={{ background: 'var(--faint)' }} />Maintenance</span>
         </div>
       </div>
