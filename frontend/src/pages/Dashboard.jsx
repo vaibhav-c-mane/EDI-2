@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ReferenceDot,
@@ -13,7 +13,6 @@ import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AsyncBlock, Panel } from '../components/ui.jsx';
 import Art from '../components/Art.jsx';
-import CountUp from '../components/CountUp.jsx';
 import { fmtMinutes, shortName } from '../utils/format.js';
 import { C, PRIORITY_COLORS } from '../utils/colors.js';
 
@@ -26,13 +25,6 @@ const RANGES = [
 ];
 
 const round = (v) => Math.round(Number(v) || 0);
-
-/** false on the first paint, true right after: lets gauges animate up from 0. */
-function useMounted() {
-  const [m, setM] = useState(false);
-  useEffect(() => { const id = requestAnimationFrame(() => setM(true)); return () => cancelAnimationFrame(id); }, []);
-  return m;
-}
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
 function greeting() {
@@ -62,7 +54,7 @@ export default function Dashboard() {
     <>
       <div className="welcome">
         <div>
-          <h1>{greeting()}, <span className="grad" style={{ textTransform: 'capitalize' }}>{user?.username || 'there'}</span></h1>
+          <h1>{greeting()}, <span style={{ textTransform: 'capitalize' }}>{user?.username || 'there'}</span></h1>
           <p>
             {data
               ? `${data.kpis.active_patients} active patients across ${data.kpis.total_hospitals} hospitals · ${data.kpis.open_alerts} open alerts · live from PostgreSQL.`
@@ -70,7 +62,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="row no-print">
-          <span className="pill-note"><span className="live-dot" /> Live · updated {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span className="pill-note"><Clock size={14} /> Updated {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
           <button type="button" className="btn" onClick={() => { reload(); forecast.reload({ silent: true }); }}>
             <RefreshCw size={14} /> Refresh
           </button>
@@ -85,7 +77,7 @@ export default function Dashboard() {
 
 function DashboardBody({ data, forecast }) {
   return (
-    <div className="dash-in">
+    <>
       <div className="dash-top">
         <Hero data={data} />
         <div className="dash-right">
@@ -96,20 +88,19 @@ function DashboardBody({ data, forecast }) {
       <DarkBand data={data} forecast={forecast.data} />
       <ForecastStrip forecast={forecast} />
       <NetworkDetail data={data} />
-    </div>
+    </>
   );
 }
 
 /* ---------------------------------------------------------------- hero */
 function ArcGauge({ value }) {
   // semicircle gauge, 0–100
-  const mounted = useMounted();
   const r = 34; const len = Math.PI * r;
-  const v = mounted ? Math.max(0, Math.min(100, value)) : 0;
+  const v = Math.max(0, Math.min(100, value));
   return (
     <svg width="84" height="48" viewBox="0 0 84 48" aria-hidden="true">
       <defs>
-        <linearGradient id="arcG" x1="0" x2="1"><stop offset="0" stopColor="#2fc19a" /><stop offset="1" stopColor="#3d7cf5" /></linearGradient>
+        <linearGradient id="arcG" x1="0" x2="1"><stop offset="0" stopColor="#9bd9b0" /><stop offset="1" stopColor="#2e9a5c" /></linearGradient>
       </defs>
       <path d="M8 42 A34 34 0 0 1 76 42" fill="none" stroke="rgba(16,16,16,0.08)" strokeWidth="7" strokeLinecap="round" />
       <path d="M8 42 A34 34 0 0 1 76 42" fill="none" stroke="url(#arcG)" strokeWidth="7" strokeLinecap="round"
@@ -126,8 +117,6 @@ function Hero({ data }) {
   const cov = round(care.priority_coverage_pct);
   const util = round(care.bed_utilization_pct);
   const ring = 2 * Math.PI * 90;
-  const mounted = useMounted();
-  const m = (v) => (mounted ? v : 0);
   const groups = [
     { key: 'Waiting', label: 'Waiting', to: '/patients?status=Waiting' },
     { key: 'Admitted', label: 'Admitted', to: '/patients?status=Admitted' },
@@ -142,7 +131,7 @@ function Hero({ data }) {
           <div className="hero-sub">Admitted share of active patients</div>
           <div className="gauge">
             <ArcGauge value={inBed} />
-            <div className="hero-value"><CountUp value={inBed} /><small>/100%</small></div>
+            <div className="hero-value">{inBed}<small>/100%</small></div>
           </div>
         </div>
         <div>
@@ -150,26 +139,24 @@ function Hero({ data }) {
           <div className="hero-sub">{care.bed_occupied} of {care.beds_in_service} in-service beds occupied</div>
           <div className="linear-gauge" role="meter" aria-valuenow={util} aria-valuemin={0} aria-valuemax={100} aria-label="Bed utilisation">
             <div className="track" />
-            <div className="fill" style={{ width: `${m(util)}%` }} />
-            <div className="knob" style={{ left: `${m(util)}%` }} />
+            <div className="fill" style={{ width: `${util}%` }} />
+            <div className="knob" style={{ left: `${util}%` }} />
             <div className="ticks"><span>0</span><span>50</span><span>100</span></div>
           </div>
-          <div className="hero-value" style={{ marginTop: 2 }}><CountUp value={util} /><small>/100%</small></div>
+          <div className="hero-value" style={{ marginTop: 2 }}>{util}<small>/100%</small></div>
         </div>
       </div>
 
       <div className="hero-center">
         <Link to="/patients?priority_level=Critical" className="efficiency" style={{ color: 'inherit', textDecoration: 'none' }}
           title="Critical and high priority patients who already hold a bed">
-          <span className="orbit" aria-hidden="true" />
           <svg viewBox="0 0 200 200" aria-hidden="true">
-            <defs><linearGradient id="effG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1fbf9a" /><stop offset="0.55" stopColor="#2f7cf6" /><stop offset="1" stopColor="#7a5cf5" /></linearGradient></defs>
             <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeDasharray="2 5" />
-            <circle cx="100" cy="100" r="90" fill="none" stroke="url(#effG)" strokeWidth="4" strokeLinecap="round"
-              strokeDasharray={`${(m(cov) / 100) * ring} ${ring}`} transform="rotate(-90 100 100)" style={{ transition: 'stroke-dasharray 0.9s' }} />
+            <circle cx="100" cy="100" r="90" fill="none" stroke="#171717" strokeWidth="2.5" strokeLinecap="round"
+              strokeDasharray={`${(cov / 100) * ring} ${ring}`} transform="rotate(-90 100 100)" style={{ transition: 'stroke-dasharray 0.9s' }} />
           </svg>
           <div>
-            <strong><CountUp value={cov} /><small>%</small></strong>
+            <strong>{cov}<small>%</small></strong>
             <span>Care efficiency</span>
             <span style={{ marginTop: 0, fontSize: '0.66rem' }}>{care.priority_admitted}/{care.priority_active} urgent in a bed</span>
           </div>
@@ -188,7 +175,7 @@ function Hero({ data }) {
                   // each hospital = a small cluster of bars, height ∝ its count
                   return [0.55, 1, 0.75].map((f, i) => (
                     <i key={`${h.hospital_id}-${i}`} className={v === 0 ? 'dim' : ''}
-                      style={{ height: `${mounted ? Math.max(8, (v / max) * 100 * f) : 4}%`, transitionDelay: `${i * 40}ms` }} />
+                      style={{ height: `${Math.max(8, (v / max) * 100 * f)}%` }} />
                   ));
                 })}
               </div>
@@ -223,7 +210,7 @@ function Sparkline({ values, color = '#171717', label }) {
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={label}>
       <line x1={pad} x2={w - pad} y1={h - pad} y2={h - pad} stroke="#e3e5e0" strokeDasharray="2 3" />
-      <path className="spark-line" pathLength="1" d={smoothPath(pts)} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={smoothPath(pts)} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <circle cx={first[0]} cy={first[1]} r="2.6" fill="#fff" stroke="#171717" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
       <circle cx={last[0]} cy={last[1]} r="3.2" fill="#171717" />
     </svg>
@@ -240,7 +227,7 @@ function StatCard({ title, icon: Icon, tone, value, chip, chipLight, foot, to, c
       </div>
       <div className="stat-body">
         <div>
-          <div className="stat-value">{typeof value === 'number' ? <CountUp value={value} /> : value}{chip && <span className={`stat-chip ${chipLight ? 'light' : ''}`}>{chip}</span>}</div>
+          <div className="stat-value">{value}{chip && <span className={`stat-chip ${chipLight ? 'light' : ''}`}>{chip}</span>}</div>
           {foot && <div className="stat-foot">{foot}</div>}
         </div>
         {children}
@@ -258,29 +245,29 @@ function StatCards({ data }) {
   const bedsFree = k.general_beds_available + k.icu_beds_available;
   return (
     <>
-      <StatCard title="Total patients" icon={Users} tone="blue" value={k.total_patients} chip={`${k.active_patients} active`}
+      <StatCard title="Total patients" icon={Users} tone="green" value={k.total_patients} chip={`${k.active_patients} active`}
         foot={`${k.critical_patients} critical · ${k.high_priority_patients} high`} to="/patients">
-        <Sparkline values={demand} color="#3d7cf5" label="Bed demand, last 14 days" />
+        <Sparkline values={demand} color="#2e9a5c" label="Bed demand, last 14 days" />
       </StatCard>
-      <StatCard title="Available beds" icon={BedDouble} tone="green" value={bedsFree} chip={`ICU ${k.icu_beds_available}`} chipLight
+      <StatCard title="Available beds" icon={BedDouble} tone="blue" value={bedsFree} chip={`ICU ${k.icu_beds_available}`} chipLight
         foot={`of ${k.general_beds_total + k.icu_beds_total} beds`} to="/beds">
-        <Sparkline values={free} color="#2fc19a" label="Free beds, last 14 days" />
+        <Sparkline values={free} color="#5b8def" label="Free beds, last 14 days" />
       </StatCard>
-      <StatCard title="Duty doctors" icon={Stethoscope} tone="violet" value={d.on_duty} chip={`${d.available} free`} chipLight
+      <StatCard title="Duty doctors" icon={Stethoscope} tone="orange" value={d.on_duty} chip={`${d.available} free`} chipLight
         foot={`${d.busy} busy · ${d.off_duty} off duty`} to="/staff">
         <div style={{ width: '46%', maxWidth: 130 }} className="duty-wrap">
           <div className="duty-bar" style={{ width: '100%' }} title={`${d.available} available, ${d.busy} busy, ${d.off_duty} off duty`}>
-            <span style={{ width: `${pctOf(d.available, d.total)}%`, background: '#2fc19a' }} />
-            <span style={{ width: `${pctOf(d.busy, d.total)}%`, background: '#f5934a' }} />
-            <span style={{ width: `${pctOf(d.off_duty, d.total)}%`, background: 'rgba(16,16,16,0.12)' }} />
+            <span style={{ width: `${pctOf(d.available, d.total)}%`, background: '#7fc79a' }} />
+            <span style={{ width: `${pctOf(d.busy, d.total)}%`, background: '#f29a52' }} />
+            <span style={{ width: `${pctOf(d.off_duty, d.total)}%`, background: '#d6d9d3' }} />
           </div>
           <div className="small muted" style={{ fontSize: '0.68rem' }}>{pctOf(d.on_duty, d.total)}% of {d.total} on shift</div>
         </div>
       </StatCard>
-      <StatCard title="Waiting queue" icon={Hourglass} tone="orange" value={k.waiting_patients}
+      <StatCard title="Waiting queue" icon={Hourglass} tone="yellow" value={k.waiting_patients}
         chip={data.care.avg_wait_minutes ? `${fmtMinutes(data.care.avg_wait_minutes)} avg` : 'no wait'} chipLight
         foot="patients waiting for a bed" to="/patients?status=Waiting">
-        <Sparkline values={waiting} color="#f5934a" label="Waiting patients, last 14 days" />
+        <Sparkline values={waiting} color="#c79a12" label="Waiting patients, last 14 days" />
       </StatCard>
     </>
   );
@@ -351,15 +338,15 @@ function AdmissionTrend({ trend }) {
             <ComposedChart data={series} margin={{ top: 22, right: 8, left: -18, bottom: 0 }}>
               <defs>
                 <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3d7cf5" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#3d7cf5" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="#5b8def" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#5b8def" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke={C.grid} vertical={false} />
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: C.axis }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={14} />
               <YAxis tick={{ fontSize: 11, fill: C.axis }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip content={<TrendTip range={range} />} cursor={{ stroke: '#3d7cf5', strokeWidth: 10, strokeOpacity: 0.12 }} />
-              <Area type="monotone" dataKey="current" name="This period" stroke="#3d7cf5" strokeWidth={2.2} fill="url(#trendFill)" isAnimationActive={false}
+              <Tooltip content={<TrendTip range={range} />} cursor={{ stroke: '#5b8def', strokeWidth: 10, strokeOpacity: 0.12 }} />
+              <Area type="monotone" dataKey="current" name="This period" stroke="#5b8def" strokeWidth={2.2} fill="url(#trendFill)" isAnimationActive={false}
                 activeDot={{ r: 5, fill: '#171717', stroke: '#fff', strokeWidth: 2 }} />
               <Line type="monotone" dataKey="previous" name="Previous period" stroke="#9aa7bf" strokeWidth={1.6} strokeDasharray="5 5" dot={false} isAnimationActive={false} />
               {peak && (
@@ -461,13 +448,12 @@ function HospitalPerformance({ hospitals }) {
       </div>
       <div className="dept-row">
         {page.map((h) => {
-          const occ = round(h.occupancy_pct);
-          const state = occ >= 90 ? 'full' : occ >= 70 ? 'busy' : 'ok';
+          const idx = sorted.indexOf(h);
           return (
-            <Link key={h.hospital_id} to={`/hospitals/${h.hospital_id}`} className={`dept-card ${state}`}
+            <Link key={h.hospital_id} to={`/hospitals/${h.hospital_id}`} className={`dept-card c${idx % 5}`}
               title={`${h.hospital}: ${h.occupied} of ${h.beds_in_service} in-service beds occupied`}>
               <div className="dept-name">{h.hospital.replace(/ Hospital$/, '')}</div>
-              <div className="dept-pct"><CountUp value={round(h.occupancy_pct)} /><small>%</small></div>
+              <div className="dept-pct">{round(h.occupancy_pct)}<small>%</small></div>
               <div className="dept-cap">Occupancy</div>
               <div className="dept-meta">
                 <span><Users size={12} /> {h.active_patients} patients</span>
@@ -531,7 +517,6 @@ function ForecastStrip({ forecast }) {
     <>
       <div className="section-title">
         <h2>7-day shortage outlook</h2>
-        <span className="ai-chip">AI forecast</span>
         <p>Live forecast from the real-data model (censored demand + conformal alerts) for each hospital.</p>
         <span className="spacer" />
         <Link to="/prediction" className="btn btn-sm"><TrendingUp size={14} /> Open forecast</Link>
@@ -547,7 +532,7 @@ function ForecastStrip({ forecast }) {
                 const ward = h.wards[w];
                 const p = ward?.p_shortage_within_days?.['7'];
                 const prob = Math.round((p?.probability || 0) * 100);
-                const color = p?.alert ? '#ef5a5a' : prob >= 25 ? '#f5934a' : '#2fc19a';
+                const color = p?.alert ? '#d9382d' : prob >= 25 ? '#ef8a33' : '#5fb985';
                 return (
                   <div key={w}>
                     <div className="fc-row"><span>{w === 'icu' ? 'ICU' : 'General'} · {ward.occupied_today}/{ward.capacity}</span><b style={{ color }}>{prob}%</b></div>
@@ -644,7 +629,7 @@ function NetworkDetail({ data }) {
                   <Legend iconType="circle" iconSize={8} />
                   <Bar dataKey="active_patients" name="Active patients" fill={C.occupied} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_beds" name="Free beds" fill={C.available} radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="available_doctors" name="Doctors free" fill="#101010" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="available_doctors" name="Doctors free" fill={C.blue} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_nurses" name="Nurses free" fill={C.yellow} radius={[4, 4, 0, 0]} />
                   <Bar dataKey="available_ambulances" name="Ambulances free" fill={C.orange} radius={[4, 4, 0, 0]} />
                 </BarChart>
