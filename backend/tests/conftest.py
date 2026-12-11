@@ -23,6 +23,7 @@ if "test" not in _db_name or "neon" in TEST_URL:
 # Must be set BEFORE the app is imported (settings are read at import time).
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["LIVE_WAIT_CLOCK"] = "false"
+os.environ["FORECAST_WARMUP"] = "false"
 os.environ["AUTH_ENABLED"] = "true"
 os.environ["ADMIN_USERNAME"] = "admin"
 os.environ["ADMIN_PASSWORD"] = "test-admin-pass"

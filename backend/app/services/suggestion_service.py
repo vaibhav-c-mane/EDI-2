@@ -7,8 +7,9 @@ priority order (ties: longest wait first) and each one is matched to:
 
   1. a free bed of the right type at their own hospital, else
   2. the best other hospital with a spare bed of that type (the Coordination
-     page's ranking on today's capacity, distance, load and transport; the
-     slower forecast look-ahead is left to the Coordination page itself), else
+     page's ranking on capacity, distance, load and transport, including the
+     2-day forecast look-ahead for boomerang risk; the forecast is cached for
+     10 minutes so the list still loads fast), else
   3. "keep in queue" when no spare bed exists anywhere.
 
 Nothing is allocated or transferred automatically: staff accept a suggestion.
@@ -21,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Bed, Patient
-from app.services.coordination_service import _candidates, _Context
+from app.services.coordination_service import _candidates, _Context, cached_forecast
 from app.utils import utcnow
 
 NEED = {"ICU": "ICU Bed", "General": "General Bed"}
@@ -77,13 +78,15 @@ def live_suggestions(db: Session, hospital_id: Optional[int] = None, limit: int 
         else:
             if ctx is None:
                 ctx = _Context(db)
-                ctx._forecast = {}  # skip loading the forecast model: this list refreshes every 15 s
+                # Look ahead with the live forecast (cached for 10 min, so the 15-s refresh stays fast):
+                # a hospital likely to be over capacity tomorrow loses up to 30 points (boomerang risk).
+                ctx._forecast = cached_forecast(db)
             options = _candidates(ctx, p.hospital_id, NEED[p.required_bed_type], None, 1)
             if options:
                 best = options[0]
                 item.update(action="transfer", to_hospital_id=best["hospital_id"],
                             to_hospital_name=best["hospital_name"], distance_km=best["distance_km"],
-                            spare=best["spare_capacity"])
+                            spare=best["spare_capacity"], boomerang_risk=best.get("boomerang_risk"))
             else:
                 item.update(action="wait")
         if hospital_id is None or p.hospital_id == hospital_id:

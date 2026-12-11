@@ -62,6 +62,47 @@ class _Context:
         return self._forecast
 
 
+_FORECAST_CACHE: dict = {"at": 0.0, "data": None}
+FORECAST_CACHE_SECONDS = 600
+
+
+def cached_forecast(db: Session) -> dict:
+    """The live ward forecast, re-computed at most every 10 minutes (it changes once a day,
+    but loading the model on every 15-second refresh of the Beds page would be slow).
+    Returns {} if the model is unavailable, so callers simply rank without look-ahead."""
+    import time
+    now = time.monotonic()
+    if _FORECAST_CACHE["data"] is None or now - _FORECAST_CACHE["at"] > FORECAST_CACHE_SECONDS:
+        ctx = _Context(db)
+        data = ctx.forecast()
+        if ctx.forecast_error is None:
+            _FORECAST_CACHE.update(at=now, data=data)
+        else:
+            return {}
+    return _FORECAST_CACHE["data"]
+
+
+def start_forecast_refresher() -> None:
+    """Background thread: refresh the cached forecast every few minutes (daemon, never raises)."""
+    import threading
+    import time
+
+    from app.database import SessionLocal
+
+    def loop():
+        time.sleep(5)  # let the server finish starting
+        while True:
+            try:
+                _FORECAST_CACHE["at"] = 0.0  # force a refresh
+                with SessionLocal() as db:
+                    cached_forecast(db)
+            except Exception:
+                pass
+            time.sleep(FORECAST_CACHE_SECONDS - 60)
+
+    threading.Thread(target=loop, name="forecast-refresher", daemon=True).start()
+
+
 def _boomerang_risk(ctx: "_Context", hospital_id: int, ward: str, incoming: int) -> Optional[dict]:
     """P(target ward over capacity on day +1 or +2 once `incoming` patients arrive)."""
     w = ctx.forecast().get((hospital_id, ward))

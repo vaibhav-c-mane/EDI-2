@@ -30,3 +30,10 @@ def test_live_suggestions_are_in_priority_order(client, admin):
     items = client.get("/api/beds/suggestions", headers=admin, params={"limit": 200}).json()["items"]
     scores = [i["priority_score"] for i in items]
     assert scores == sorted(scores, reverse=True)
+
+
+def test_suggestions_report_boomerang_risk_for_transfers(client, admin):
+    items = client.get("/api/beds/suggestions", headers=admin, params={"limit": 200}).json()["items"]
+    for i in items:
+        if i["action"] == "transfer":
+            assert "boomerang_risk" in i
