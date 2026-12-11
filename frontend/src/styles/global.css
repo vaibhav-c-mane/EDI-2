@@ -7,6 +7,7 @@
    orange, yellow) are decorative and used for charts and cards.
 ---------------------------------------------------------------- */
 :root {
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --bg: #f4f5f3;
   --surface: #ffffff;
   --surface-alt: #f7f8f6;
@@ -419,15 +420,61 @@ dl.details dd { margin: 0; }
 .recharts-default-tooltip { border-radius: 12px !important; border: 0 !important; box-shadow: var(--shadow-lg); font-size: 0.82rem; }
 .recharts-legend-item-text { color: var(--muted) !important; font-size: 0.8rem; }
 
-/* ================= login ================= */
-.login-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding: 16px; gap: 16px; }
-.login-art { isolation: isolate; border-radius: var(--radius-xl); overflow: hidden; position: relative; background: var(--dark); color: #fff; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px; }
-.login-art .art-layer { position: absolute; inset: 0; }
-.login-art > :not(.art-layer) { position: relative; }
-.login-art h1 { font-size: 2.3rem; max-width: 14ch; }
-.login-art p { color: #c9c9c6; max-width: 42ch; margin-top: 12px; }
-.login-form-wrap { display: grid; place-items: center; }
-.login-form { width: min(380px, 100%); display: flex; flex-direction: column; gap: 16px; }
+/* ================= login (split panels + 3D cross, opens like doors onto the app) ================= */
+.lp { position: fixed; inset: 0; background: #f3f1ee; overflow: hidden; color: #111; }
+.lp-nav { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; padding: 0 24px; z-index: 5; transition: opacity 0.4s 0.3s; }
+.lp-logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.02em; }
+.lp-mark { width: 30px; height: 30px; border-radius: 8px; background: #111; color: #fff; display: grid; place-items: center; }
+.lp-status { margin-left: auto; display: flex; gap: 16px; align-items: center; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #555; }
+.lp-status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.lp-status i.ok { background: #2fb36b; box-shadow: 0 0 0 3px rgba(47, 179, 107, 0.2); }
+.lp-status i.down { background: #d81f26; box-shadow: 0 0 0 3px rgba(216, 31, 38, 0.2); }
+
+.lp-frame { position: fixed; top: 64px; left: 10px; right: 10px; bottom: 10px; border-radius: 16px; overflow: hidden; }
+.lp-door { position: absolute; inset: 0; transition: transform 1s cubic-bezier(0.7, 0, 0.2, 1); }
+.lp-door svg { display: block; width: 100%; height: 100%; }
+
+.lp-obj { position: fixed; left: 48%; top: 17%; width: min(50vw, 820px); z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 40px 50px rgba(120, 30, 0, 0.35)); animation: lp-float 6s ease-in-out infinite;
+  transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1) 0.3s, opacity 0.8s 0.4s; }
+@keyframes lp-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+.lp-body { position: fixed; top: 64px; left: 10px; bottom: 10px; width: min(46vw, 620px); z-index: 3; overflow-y: auto; display: flex; align-items: center; }
+.lp-form { width: min(440px, 100%); margin-left: 46px; display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.3s, opacity 0.5s 0.3s; }
+.lp-form h1 { font-size: clamp(2.4rem, 4.2vw, 3.5rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; margin: 22px 0 12px; }
+.lp-sub { font-size: 0.98rem; line-height: 1.5; color: #4a4440; margin: 0 0 26px; max-width: 40ch; }
+.lp-field { display: block; margin-bottom: 14px; }
+.lp-field span { display: block; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #555; margin-bottom: 7px; }
+.lp-field input { width: 100%; height: 50px; border-radius: 10px; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(17, 17, 17, 0.1); padding: 0 16px; font: inherit; font-size: 0.95rem; color: #111; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
+.lp-field input:focus { outline: none; background: #fff; border-color: #f2711e; box-shadow: 0 0 0 4px rgba(242, 113, 30, 0.15); }
+.lp-btn { position: relative; overflow: hidden; height: 52px; border: 0; border-radius: 10px; background: #111; color: #fff; font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-top: 8px; transition: transform 0.2s; }
+.lp-btn:hover { transform: translateY(-1px); }
+.lp-btn:disabled { cursor: default; }
+.lp-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #f6a050, #f2711e, #d81f26); transform: translateX(-101%); transition: transform 0.45s ease; }
+.lp-btn > span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+.lp-hint { margin: 14px 0 0; font-size: 0.8rem; color: #7a716a; }
+.lp .notice { margin-bottom: 4px; }
+
+.hex-tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 5px 14px; border: 1.5px solid #111; color: #111; background: rgba(255, 255, 255, 0.4); white-space: nowrap; align-self: flex-start;
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%); }
+.hex-tag > i { width: 7px; height: 7px; border-radius: 50%; background: #d81f26; }
+.hex-tag.on-red { border-color: #fff; color: #fff; background: rgba(0, 0, 0, 0.14); }
+.lp-tags .hex-tag { position: fixed; z-index: 3; transition: opacity 0.3s 0.3s; }
+
+/* enter animation, phase 1 (login page): button fills, form + tags fade, cross zooms away */
+.lp.go .lp-btn::after { transform: none; }
+.lp.go .lp-form { transform: translateX(-30px); opacity: 0; }
+.lp.go .lp-nav, .lp.go .lp-tags .hex-tag { opacity: 0; }
+.lp.go .lp-obj { transform: translate(-30%, 8%) scale(2.4) rotate(-14deg); opacity: 0; }
+/* phase 2 (app mounted): the panels open like doors and the app comes into focus */
+.enter-doors { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.enter-doors::before { content: ''; position: absolute; inset: 0; background: #f3f1ee; transition: opacity 0.6s 0.25s; }
+.enter-doors.open::before { opacity: 0; }
+.enter-doors.open .lp-left { transform: translateX(-102%); }
+.enter-doors.open .lp-right { transform: translateX(102%); }
+.app-enter { animation: app-enter 1s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes app-enter { from { transform: scale(0.96); filter: blur(6px); opacity: 0.4; } to { transform: none; filter: none; opacity: 1; } }
 
 /* ================= dashboard ================= */
 .welcome { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 18px 0 18px; }
@@ -695,9 +742,6 @@ dl.details dd { margin: 0; }
   .form-grid .span-2 { grid-column: auto; }
   .panel-head { padding: 16px 16px 4px; }
   .panel-body { padding: 12px 16px 16px; }
-  .login-page { grid-template-columns: 1fr; }
-  .login-art { min-height: 220px; padding: 26px; }
-  .login-art h1 { font-size: 1.7rem; }
   .toast-stack { left: 12px; right: 12px; bottom: 84px; }
   dl.details { grid-template-columns: 1fr; gap: 2px; }
   dl.details dd { margin-bottom: 8px; }
@@ -729,4 +773,11 @@ dl.details dd { margin: 0; }
   .content { padding: 0; max-width: none; }
   .panel { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
   body { background: #fff; }
+}
+
+@media (max-width: 900px) {
+  .lp-body { width: auto; right: 10px; background: linear-gradient(180deg, rgba(246, 231, 220, 0.94), rgba(246, 231, 220, 0.82)); border-radius: 16px; }
+  .lp-form { margin: 0 auto; padding: 24px; }
+  .lp-obj { left: 30%; top: 40%; width: 80vw; opacity: 0.25; }
+  .lp-tags { display: none; }
 }

@@ -13,12 +13,19 @@ export function AuthProvider({ children }) {
     try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
   });
 
-  const login = useCallback(async (username, password) => {
+  // signIn checks the credentials without entering the app yet (so the login page can play its
+  // enter animation); commit stores the session and shows the app. login does both at once.
+  const signIn = useCallback(async (username, password) => {
     const { data } = await client.post('/auth/login', { username, password });
-    const value = { token: data.access_token, user: data.user };
+    return { token: data.access_token, user: data.user };
+  }, []);
+
+  const commit = useCallback((value) => {
     localStorage.setItem(KEY, JSON.stringify(value));
     setAuth(value);
   }, []);
+
+  const login = useCallback(async (username, password) => commit(await signIn(username, password)), [signIn, commit]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(KEY);
@@ -34,7 +41,7 @@ export function AuthProvider({ children }) {
     return () => client.interceptors.response.eject(id);
   }, [logout]);
 
-  return <AuthContext.Provider value={{ user: auth?.user, token: auth?.token, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user: auth?.user, token: auth?.token, login, signIn, commit, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -16,14 +17,19 @@ import Prediction from './pages/Prediction.jsx';
 import ResearchResults from './pages/ResearchResults.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Login from './pages/Login.jsx';
+import EnterDoors from './components/EnterDoors.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { AppDataProvider } from './context/AppDataContext.jsx';
 
 export default function App() {
   const { token } = useAuth();
-  if (!token) return <Login />;
+  const [entering, setEntering] = useState(false);
+  const done = useCallback(() => setEntering(false), []);
+  if (!token) return <Login onEnter={() => setEntering(true)} />;
   return (
     <AppDataProvider>
+    {entering && <EnterDoors onDone={done} />}
+    <div className={entering ? 'app-enter' : undefined}>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
@@ -43,6 +49,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </div>
     </AppDataProvider>
   );
 }
