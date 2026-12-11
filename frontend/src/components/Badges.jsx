@@ -5,7 +5,7 @@ const STATUS_TONE = {
   Active: 'critical', Acknowledged: 'high', Resolved: 'ok',
   Critical: 'critical', Warning: 'high', Info: 'info',
   Pending: 'high', 'Partially Allocated': 'medium', Fulfilled: 'ok',
-  Proposed: 'info', Accepted: 'ok', Rejected: 'muted',
+  Proposed: 'info', Accepted: 'ok', Transferred: 'ok', Rejected: 'muted',
   ALLOCATE: 'info', RELEASE: 'muted',
 };
 

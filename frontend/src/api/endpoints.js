@@ -91,6 +91,14 @@ export const api = {
     recommendations: (params) => get('/coordination/recommendations', params),
     save: (body) => post('/coordination/recommendations', body),
     decide: (id, body) => patch(`/coordination/recommendations/${id}`, body),
+    transfer: (body) => post('/coordination/transfer', body),
+  },
+  users: {
+    list: () => get('/auth/users'),
+    create: (body) => post('/auth/users', body),
+    resetPassword: (id, newPassword) => post(`/auth/users/${id}/reset-password`, { new_password: newPassword }),
+    remove: (id) => del(`/auth/users/${id}`),
+    changeMyPassword: (current, next) => post('/auth/change-password', { current_password: current, new_password: next }),
   },
   reports: { summary: () => get('/reports/summary') },
   exportUrl: (dataset) => {
