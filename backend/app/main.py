@@ -33,17 +33,6 @@ def create_new_tables() -> None:
         Base.metadata.create_all(bind=engine, checkfirst=True)
     except Exception as exc:  # database down: the per-request handlers report it
         print(f"[startup] could not create missing tables: {exc}")
-        return
-    # Make sure every role has a login to try (admin, staff, viewer); existing accounts are untouched.
-    try:
-        from app.database import SessionLocal
-        from app.routers.auth import ensure_default_users
-        with SessionLocal() as db:
-            created = ensure_default_users(db, settings)
-        if created:
-            print(f"[startup] created logins: {', '.join(created)}")
-    except Exception as exc:
-        print(f"[startup] could not create default logins: {exc}")
 
 
 # Paths reachable without logging in.

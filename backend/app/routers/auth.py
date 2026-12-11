@@ -74,29 +74,4 @@ def ensure_admin(db: Session, username: str, password: str) -> bool:
     return True
 
 
-def ensure_demo_users(db: Session, accounts: list[tuple[str, str, str, str]]) -> list[str]:
-    """Create the given (username, password, role, full_name) logins if the username is free.
-    Never changes an existing account. Returns the usernames that were created."""
-    created = []
-    for username, password, role, full_name in accounts:
-        if not username or not password or db.scalar(select(User).where(User.username == username)):
-            continue
-        db.add(User(username=username, full_name=full_name, role=role, password_hash=hash_password(password)))
-        created.append(username)
-    if created:
-        db.commit()
-    return created
-
-
-def ensure_default_users(db: Session, settings) -> list[str]:
-    """First admin (only if there are no users at all) plus the demo staff and viewer logins."""
-    created = [settings.ADMIN_USERNAME] if ensure_admin(db, settings.ADMIN_USERNAME, settings.ADMIN_PASSWORD) else []
-    if settings.DEMO_ACCOUNTS:
-        created += ensure_demo_users(db, [
-            (settings.STAFF_USERNAME, settings.STAFF_PASSWORD, "staff", "Ward Staff"),
-            (settings.VIEWER_USERNAME, settings.VIEWER_PASSWORD, "viewer", "Read-only Viewer"),
-        ])
-    return created
-
-
-__all__ = ["router", "ensure_admin", "ensure_demo_users", "ensure_default_users", "ROLES"]
+__all__ = ["router", "ensure_admin", "ROLES"]

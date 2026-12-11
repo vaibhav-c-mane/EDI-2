@@ -13,7 +13,7 @@ from sqlalchemy.exc import OperationalError
 import app.models  # noqa: F401  (registers all tables on Base.metadata)
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.routers.auth import ensure_default_users
+from app.routers.auth import ensure_admin
 from app.seed import seed_database
 
 
@@ -42,10 +42,9 @@ def main() -> None:
     print(f"Tables ready: {', '.join(sorted(Base.metadata.tables))}")
 
     with SessionLocal() as db:
-        created = ensure_default_users(db, settings)
-        if created:
-            print(f"Created logins: {', '.join(created)} (passwords from ADMIN_/STAFF_/VIEWER_PASSWORD; "
-                  "defaults admin123 / staff123 / viewer123 - change them before going public).")
+        if ensure_admin(db, settings.ADMIN_USERNAME, settings.ADMIN_PASSWORD):
+            print(f"Created admin login '{settings.ADMIN_USERNAME}' (password from ADMIN_PASSWORD; "
+                  "default 'admin123' - change it before going public).")
 
     if args.seed:
         print("Seeding fictional demo data ...")
