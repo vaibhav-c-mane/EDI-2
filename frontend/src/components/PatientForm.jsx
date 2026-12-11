@@ -59,6 +59,9 @@ export default function PatientForm({ patient, onClose, onSaved }) {
       notes: form.notes.trim() || null,
     };
     if (!isNew && form.status !== patient.status) payload.status = form.status;
+    // The server keeps waiting time counting up; only send it when staff actually changed it,
+    // so saving other edits doesn't reset the clock to the value shown when the form opened.
+    if (!isNew && form.waiting_time_minutes === String(patient.waiting_time_minutes)) delete payload.waiting_time_minutes;
     const res = await run(() => (isNew ? api.patients.create(payload) : api.patients.update(patient.id, payload)),
       (p) => (isNew ? `Patient ${p.patient_code} registered with ${p.priority_level} priority.` : 'Patient updated.'));
     if (res.ok) onSaved(res.data); else setError(res.error);

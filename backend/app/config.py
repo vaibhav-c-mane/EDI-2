@@ -34,5 +34,8 @@ class Settings:
     ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
 
+    # Waiting patients' waiting time goes up with real time while the backend runs.
+    LIVE_WAIT_CLOCK: bool = os.getenv("LIVE_WAIT_CLOCK", "true").lower() != "false"
+
 
 settings = Settings()

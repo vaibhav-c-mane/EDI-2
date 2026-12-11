@@ -1,9 +1,9 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-SQLAlchemy==2.0.36
-psycopg2-binary==2.9.10
-pydantic==2.10.4
-python-dotenv==1.0.1
+fastapi>=0.115.6
+uvicorn[standard]>=0.32.1
+SQLAlchemy>=2.0.36
+psycopg2-binary>=2.9.10  # 2.9.11+ ships wheels for Python 3.13/3.14 on Windows
+pydantic>=2.10.4
+python-dotenv>=1.0.1
 # Phase 2: forecasting model, research scripts and optimisation
 # (ranges, so pip can pick wheels for your Python version; tested with the latest releases)
 numpy>=1.26
