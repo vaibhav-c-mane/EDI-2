@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Ambulance, BarChart3, BedDouble, Bell, Building2, ChevronDown, ClipboardList, FlaskConical, LayoutDashboard,
-  LogOut, Menu, Package, RefreshCw, ScanSearch, Settings, Share2, Stethoscope, TrendingUp, Users, X,
+  KeyRound, LogOut, Menu, Package, UserCog, RefreshCw, ScanSearch, Settings, Share2, Stethoscope, TrendingUp, Users, X,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/endpoints.js';
 import { useAction } from '../hooks/useAction.js';
 import Logo from './Logo.jsx';
+import ChangePassword from './ChangePassword.jsx';
 
 /* Every route of the app, grouped. Primary items are pills in the top bar; the rest live in
    the "Analytics" and "More" menus on desktop and in the drawer on tablet / mobile. */
@@ -91,6 +92,7 @@ export default function TopNav({ open, onToggle }) {
   const { run, busy } = useAction();
   const alerts = alertCounts?.total || 0;
   const initials = (user?.username || '?').slice(0, 2);
+  const [pwOpen, setPwOpen] = useState(false);
 
   const rescan = async (close) => {
     close();
@@ -100,6 +102,7 @@ export default function TopNav({ open, onToggle }) {
 
   return (
     <>
+      <ChangePassword open={pwOpen} onClose={() => setPwOpen(false)} />
       <header className="topbar">
         <div className="topbar-row">
           <Link to="/" className="brand" aria-label="HRA home">
@@ -158,12 +161,21 @@ export default function TopNav({ open, onToggle }) {
               </Dropdown>
             </div>
             <Dropdown label="Account" align="right" className="avatar" trigger={<span>{initials}</span>}>
-              {() => (
+              {(close) => (
                 <>
                   <div className="menu-item" style={{ cursor: 'default' }}>
                     <span className="menu-ico" style={{ background: 'var(--ink)', color: '#fff', textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 600 }}>{initials}</span>
                     <span>{user?.username}<span className="menu-sub">Role: {user?.role}</span></span>
                   </div>
+                  <div className="menu-sep" />
+                  <button type="button" className="menu-item" onClick={() => { close(); setPwOpen(true); }}>
+                    <span className="menu-ico"><KeyRound size={15} /></span>Change password
+                  </button>
+                  {user?.role === 'admin' && (
+                    <Link to="/users" className="menu-item" onClick={close}>
+                      <span className="menu-ico"><UserCog size={15} /></span>Users
+                    </Link>
+                  )}
                   <div className="menu-sep" />
                   <button type="button" className="menu-item" onClick={logout}>
                     <span className="menu-ico"><LogOut size={15} /></span>Log out

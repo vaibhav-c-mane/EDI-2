@@ -99,3 +99,11 @@ class RecommendationOut(ORMModel):
     decision_note: Optional[str]
     created_at: datetime
     decided_at: Optional[datetime]
+    transferred: bool = False
+
+
+class TransferIn(BaseModel):
+    patient_id: int
+    to_hospital_id: int
+    recommendation_id: Optional[int] = None
+    notes: Optional[str] = Field(default=None, max_length=300)
