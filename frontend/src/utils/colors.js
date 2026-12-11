@@ -1,19 +1,21 @@
-// Chart colours mirror the CSS tokens in styles/global.css.
-// Palette: #3C2D2A dark brown, #88C39F green, #F7EACE cream, #B1C8C1 sage.
-// Lines and small marks use darker steps of the palette so they keep at least 3:1 contrast
-// against the cream panels; priority/status colours stay red/orange/amber/green for meaning.
-export const PRIORITY_COLORS = { Critical: '#b3261e', High: '#d9670b', Medium: '#d4ac0d', Low: '#2f7d4a' };
+// Chart colours mirror the CSS tokens in styles/global.css (HRA design system:
+// charcoal #171717 with soft green / blue / orange / yellow accents).
+// Priority/status colours stay red/orange/amber/green so they keep their meaning.
+export const PRIORITY_COLORS = { Critical: '#d9382d', High: '#ef8a33', Medium: '#e9c23e', Low: '#5fb985' };
 export const C = {
-  primary: '#3d7a56',
-  occupied: '#3c2d2a',
-  available: '#4f9a6c',
-  maintenance: '#b1c8c1',
-  icuOccupied: '#7a5a4f',
-  icuAvailable: '#88c39f',
-  sage: '#5f8a7f',
-  warn: '#d9670b',
-  critical: '#b3261e',
-  grid: '#efe5ce',
-  axis: '#6b5a55',
+  primary: '#171717',
+  occupied: '#171717',
+  available: '#7fc79a',
+  maintenance: '#d6d9d3',
+  icuOccupied: '#5b8def',
+  icuAvailable: '#b9cff8',
+  sage: '#7fc79a',
+  blue: '#5b8def',
+  orange: '#f29a52',
+  yellow: '#f2cc5b',
+  warn: '#ef8a33',
+  critical: '#d9382d',
+  grid: '#eeefec',
+  axis: '#8a8a87',
 };
-export const SERIES = ['#3d7a56', '#3c2d2a', '#d9670b', '#5f8a7f', '#9c6b4e', '#88c39f'];
+export const SERIES = ['#171717', '#5b8def', '#7fc79a', '#f29a52', '#f2cc5b', '#9a7cf0'];
