@@ -38,6 +38,7 @@ export const api = {
     release: (id, body) => post(`/beds/${id}/release`, body),
     setStatus: (id, status) => patch(`/beds/${id}/status`, { status }),
     history: (params) => get('/beds/history', params),
+    suggestions: (params) => get('/beds/suggestions', params),
   },
   doctors: {
     list: (params) => get('/doctors', params),

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/endpoints.js';
 import { useApi } from '../hooks/useApi.js';
 import { useAction } from '../hooks/useAction.js';
@@ -33,7 +34,16 @@ export default function Beds() {
     return [...map.values()];
   }, [data]);
 
-  const onChanged = () => { setSelected(null); reload({ silent: true }); };
+  const suggestionsQuery = { hospital_id: filters.hospital_id, limit: 50 };
+  const suggestions = useApi(() => api.beds.suggestions(suggestionsQuery), [filters.hospital_id]);
+  const reloadSuggestions = suggestions.reload;
+  // Keep the board and the suggestions live: priorities and waiting times change on the server.
+  useEffect(() => {
+    const timer = setInterval(() => { reload({ silent: true }); reloadSuggestions({ silent: true }); }, 15000);
+    return () => clearInterval(timer);
+  }, [reload, reloadSuggestions]);
+
+  const onChanged = () => { setSelected(null); reload({ silent: true }); reloadSuggestions({ silent: true }); };
 
   return (
     <>
@@ -54,6 +64,8 @@ export default function Beds() {
       </div>
 
       {showHistory && <BedHistory />}
+
+      <LiveSuggestions state={suggestions} onChanged={onChanged} />
 
       <Panel>
         <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
@@ -81,6 +93,65 @@ export default function Beds() {
       {selected && <BedActions bed={selected} onClose={() => setSelected(null)} onChanged={onChanged} />}
       {adding && <AddBed onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload({ silent: true }); }} />}
     </>
+  );
+}
+
+/** Who should get the next bed, recomputed by the server every 15 s from current condition and free beds. */
+function LiveSuggestions({ state, onChanged }) {
+  const { data, loading, error, reload } = state;
+  const { run, busy } = useAction();
+  const [showAll, setShowAll] = useState(false);
+  const items = data?.items || [];
+  const shown = showAll ? items : items.slice(0, 6);
+  const updated = data ? new Date(data.generated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
+
+  const allocate = async (s) => {
+    const res = await run(() => api.beds.allocate(s.bed_id, { patient_id: s.patient_id, notes: 'Accepted live suggestion' }),
+      `Bed ${s.bed_number} allocated to ${s.full_name}.`);
+    if (res.ok) onChanged(); else reload({ silent: true });
+  };
+
+  return (
+    <Panel title="Live suggestions" className="suggest-panel"
+      description="Who should get the next bed, ranked by condition and waiting time. Updates every 15 seconds; staff confirm each one."
+      actions={<span className="live-pill"><i />Live{updated && ` · ${updated}`}</span>}>
+      <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
+        {items.length === 0 ? <Empty>No waiting patient needs a bed right now.</Empty> : (
+          <>
+            <div className="table-wrap">
+              <table className="table suggest-table">
+                <thead><tr><th>#</th><th>Patient</th><th>Priority</th><th>Why</th><th>Waiting</th><th>Suggestion</th><th /></tr></thead>
+                <tbody>
+                  {shown.map((s, i) => (
+                    <tr key={s.patient_id}>
+                      <td className="muted">{i + 1}</td>
+                      <td><div className="cell-main">{s.full_name}</div><div className="cell-sub">{s.patient_code} · {s.hospital_name}</div></td>
+                      <td><PriorityBadge level={s.priority_level} score={s.priority_score} /></td>
+                      <td className="small">{s.why.join(' · ')}</td>
+                      <td className="nowrap small">{fmtMinutes(s.waiting_time_minutes)}</td>
+                      <td className="small">
+                        {s.action === 'allocate' && <>{s.required_bed_type} bed <b>{s.bed_number}</b> · {s.ward}</>}
+                        {s.action === 'transfer' && <>No free {s.required_bed_type} bed here. Transfer to <b>{s.to_hospital_name}</b> ({s.distance_km} km, {s.spare} spare)</>}
+                        {s.action === 'wait' && <span className="muted">Keep in queue: no spare {s.required_bed_type} bed in the network</span>}
+                      </td>
+                      <td className="actions">
+                        {s.action === 'allocate' && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => allocate(s)}>Allocate</button>}
+                        {s.action === 'transfer' && <Link className="btn btn-sm" to={`/coordination?patient=${s.patient_id}`}>Plan transfer</Link>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {items.length > 6 && (
+              <button type="button" className="btn btn-sm btn-ghost" style={{ marginTop: 8 }} onClick={() => setShowAll((v) => !v)}>
+                {showAll ? 'Show top 6' : `Show all ${items.length}`}
+              </button>
+            )}
+          </>
+        )}
+      </AsyncBlock>
+    </Panel>
   );
 }
 

@@ -27,6 +27,14 @@ def list_beds(hospital_id: Optional[int] = None, bed_type: Optional[BedType] = N
     return [BedOut.model_validate(b) for b in db.scalars(stmt)]
 
 
+@router.get("/suggestions")
+def live_suggestions(hospital_id: Optional[int] = None, limit: int = Query(default=20, ge=1, le=200),
+                     db: Session = Depends(get_db)):
+    """Who should get the next bed, worked out fresh from current priorities and free beds."""
+    from app.services.suggestion_service import live_suggestions as build
+    return build(db, hospital_id=hospital_id, limit=limit)
+
+
 @router.get("/history", response_model=list[BedLogOut])
 def bed_history(limit: int = Query(default=200, ge=1, le=2000), db: Session = Depends(get_db)):
     logs = db.scalars(select(BedAllocationLog).order_by(BedAllocationLog.performed_at.desc()).limit(limit))

@@ -775,3 +775,11 @@ dl.details dd { margin: 0; }
   .lp-obj { left: 30%; top: 40%; width: 80vw; opacity: 0.25; }
   .lp-tags { display: none; }
 }
+
+/* ================= live bed suggestions (Beds page) ================= */
+.live-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 0.76rem; color: var(--muted); background: var(--surface-sunk); border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
+.live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36b; box-shadow: 0 0 0 0 rgba(47, 179, 107, 0.5); animation: live-ping 2s infinite; }
+@keyframes live-ping { 0% { box-shadow: 0 0 0 0 rgba(47, 179, 107, 0.5); } 70% { box-shadow: 0 0 0 7px rgba(47, 179, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 179, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .live-pill i { animation: none; } }
+.suggest-table td { vertical-align: middle; }
+.suggest-panel { margin-bottom: 18px; }
