@@ -60,3 +60,29 @@ def test_last_admin_and_self_cannot_be_deleted(client, admin):
     me = next(u for u in client.get("/api/auth/users", headers=admin).json() if u["username"] == "admin")
     assert client.delete(f"/api/auth/users/{me['id']}", headers=admin).status_code == 409
     login(client, "admin", ADMIN_PASSWORD)
+
+
+def test_too_many_wrong_passwords_locks_the_login(client, admin):
+    client.post("/api/auth/users", headers=admin,
+                json={"username": "locky", "password": "right-pass-1", "role": "staff"})
+    codes = [client.post("/api/auth/login", json={"username": "locky", "password": "bad"}).status_code
+             for _ in range(5)]
+    assert codes == [401] * 5
+    locked = client.post("/api/auth/login", json={"username": "locky", "password": "right-pass-1"})
+    assert locked.status_code == 429
+    uid = next(u["id"] for u in client.get("/api/auth/users", headers=admin).json() if u["username"] == "locky")
+    client.post(f"/api/auth/users/{uid}/reset-password", headers=admin, json={"new_password": "right-pass-2"})
+    login(client, "locky", "right-pass-2")
+
+
+def test_lock_is_per_device(client, admin):
+    client.post("/api/auth/users", headers=admin,
+                json={"username": "locky2", "password": "right-pass-1", "role": "staff"})
+    for _ in range(5):
+        client.post("/api/auth/login", json={"username": "locky2", "password": "bad"},
+                    headers={"X-Forwarded-For": "203.0.113.9"})
+    assert client.post("/api/auth/login", json={"username": "locky2", "password": "right-pass-1"},
+                       headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 429
+    # the real user on another device can still log in
+    assert client.post("/api/auth/login", json={"username": "locky2", "password": "right-pass-1"},
+                       headers={"X-Forwarded-For": "198.51.100.7"}).status_code == 200
