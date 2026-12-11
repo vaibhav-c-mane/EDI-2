@@ -6,9 +6,9 @@ waiting time as they change. Waiting patients who need a bed are taken in
 priority order (ties: longest wait first) and each one is matched to:
 
   1. a free bed of the right type at their own hospital, else
-  2. the best other hospital with a spare bed of that type (the same ranking
-     as the Coordination page: capacity, distance, load, transport, look-ahead),
-     else
+  2. the best other hospital with a spare bed of that type (the Coordination
+     page's ranking on today's capacity, distance, load and transport; the
+     slower forecast look-ahead is left to the Coordination page itself), else
   3. "keep in queue" when no spare bed exists anywhere.
 
 Nothing is allocated or transferred automatically: staff accept a suggestion.
@@ -75,6 +75,7 @@ def live_suggestions(db: Session, hospital_id: Optional[int] = None, limit: int 
         else:
             if ctx is None:
                 ctx = _Context(db)
+                ctx._forecast = {}  # skip loading the forecast model: this list refreshes every 15 s
             options = _candidates(ctx, p.hospital_id, NEED[p.required_bed_type], None, 1)
             if options:
                 best = options[0]
