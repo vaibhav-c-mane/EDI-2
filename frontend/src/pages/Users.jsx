@@ -4,6 +4,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useAction } from '../hooks/useAction.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import DataTable from '../components/DataTable.jsx';
+import { fmtDateTime } from '../utils/format.js';
 import { AsyncBlock, ConfirmDialog, Field, Modal, PageHeader, Panel, Select } from '../components/ui.jsx';
 
 const ROLES = ['admin', 'staff', 'viewer'];
@@ -47,6 +48,7 @@ export default function Users() {
           ]} />
         </AsyncBlock>
       </Panel>
+      <Activity />
       {adding && <AddUser onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload({ silent: true }); }} />}
       {resetting && <ResetPassword target={resetting} onClose={() => setResetting(null)} />}
       <ConfirmDialog open={!!deleting} tone="danger" title="Remove user" confirmLabel="Remove" busy={busy}
@@ -105,5 +107,25 @@ function ResetPassword({ target, onClose }) {
         <Field label="New password" hint="At least 8 characters"><input className="input" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
       </form>
     </Modal>
+  );
+}
+
+/** Audit trail: every change made through the app, with who made it and when. */
+function Activity() {
+  const [who, setWho] = useState('');
+  const { data, loading, error, reload } = useApi(() => api.users.activity({ limit: 100, username: who }), [who]);
+  const users = [...new Set((data || []).map((a) => a.username))];
+  return (
+    <Panel className="panel-gap" title="Recent activity" description="Who changed what, newest first. Every allocation, transfer, discharge, alert and account change is recorded with the user who made it; viewing pages is not."
+      actions={<Select value={who} onChange={setWho} placeholder="All users" options={who && !users.includes(who) ? [who, ...users] : users} />} flush>
+      <AsyncBlock loading={loading && !data} error={error} onRetry={reload}>
+        <DataTable rows={data || []} emptyText="No changes recorded yet." columns={[
+          { key: 'created_at', label: 'When', render: (a) => <span className="small nowrap">{fmtDateTime(a.created_at)}</span> },
+          { key: 'username', label: 'User', render: (a) => <>{a.username}<div className="cell-sub">{a.role}</div></> },
+          { key: 'action', label: 'Action' },
+          { key: 'path', label: 'Record', render: (a) => <span className="small muted">{a.method} {a.path.replace('/api', '')}</span> },
+        ]} />
+      </AsyncBlock>
+    </Panel>
   );
 }

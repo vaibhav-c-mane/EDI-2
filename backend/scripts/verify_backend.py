@@ -5,22 +5,29 @@ second terminal from the backend folder:
 
     python scripts/verify_backend.py
 
+It logs in first: set HRA_USERNAME / HRA_PASSWORD, or it asks for the admin password.
+Point it at another server with HRA_API (default http://localhost:8000/api).
+
 All checks are read-only or are *rejected* operations, so running this does
 not change your data.
 """
+import getpass
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
 
-BASE = "http://localhost:8000/api"
+BASE = os.environ.get("HRA_API", "http://localhost:8000/api").rstrip("/")
 passed = failed = 0
+TOKEN = ""
 
 
 def call(method, path, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BASE + path, data=data, method=method,
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json",
+                                          **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {})})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             return resp.status, json.loads(resp.read() or b"null")
@@ -42,8 +49,23 @@ def main():
     try:
         status, health = call("GET", "/health")
     except urllib.error.URLError:
-        print("Backend is not reachable at http://localhost:8000 - start uvicorn first.")
+        print(f"Backend is not reachable at {BASE} - start uvicorn first.")
         sys.exit(1)
+
+    global TOKEN
+    username = os.environ.get("HRA_USERNAME", "admin")
+    password = os.environ.get("HRA_PASSWORD") or getpass.getpass(f"Password for {username}: ")
+    status, login = call("POST", "/auth/login", {"username": username, "password": password})
+    if status != 200:
+        print(f"Login failed ({status}): {login}")
+        sys.exit(1)
+    TOKEN = login["access_token"]
+    print("\n0. Login")
+    check("login returns a token", bool(TOKEN))
+    TOKEN, saved = "", TOKEN
+    st, _ = call("GET", "/patients")
+    check("API refuses requests without a token (401)", st == 401, st)
+    TOKEN = saved
 
     print("\n1. Connectivity")
     check("GET /health returns ok", status == 200 and health.get("database") == "connected", health)
@@ -107,12 +129,13 @@ def main():
     _, search = call("GET", "/coordination/search?hospital_id=1&need_type=ICU%20Bed&quantity=1")
     check("ICU capacity search from hospital 1 returns candidates", len(search["candidates"]) > 0)
 
-    print("\n6. Reports & prediction prototype")
+    print("\n6. Reports & demand forecast")
     _, report = call("GET", "/reports/summary")
     check("report sections present", "allocation_history" in report and "shortages" in report)
     check("allocation history recorded", len(report["allocation_history"]) > 0)
-    _, pred = call("GET", "/prediction/demo")
-    check("prediction clearly marked as demo", pred.get("is_demo") is True and "End-Semester" in pred["disclaimer"])
+    st, pred = call("GET", "/prediction/live")
+    check("live forecast of our own hospitals is served by the trained model",
+          st == 200 and pred.get("is_demo") is False and len(pred.get("hospitals", [])) > 0, st)
 
     print(f"\nResult: {passed} passed, {failed} failed")
     sys.exit(1 if failed else 0)

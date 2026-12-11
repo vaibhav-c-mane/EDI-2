@@ -109,6 +109,15 @@ def delete_user(user_id: int, request: Request, db: Session = Depends(get_db)):
     db.commit()
 
 
+@router.get("/activity")
+def activity(request: Request, limit: int = 100, username: str | None = None, db: Session = Depends(get_db)):
+    """Admin: the audit trail of who changed what (newest first)."""
+    _require_admin(request)
+    from app.services.activity_service import recent
+    return [{"id": a.id, "username": a.username, "role": a.role, "action": a.action, "method": a.method,
+             "path": a.path, "created_at": a.created_at} for a in recent(db, min(max(limit, 1), 500), username)]
+
+
 def _require_admin(request: Request):
     if request.state.user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Only an admin can manage users.")
