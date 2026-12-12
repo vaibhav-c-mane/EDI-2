@@ -33,6 +33,9 @@ class Settings:
     AUTH_ENABLED: bool = os.getenv("AUTH_ENABLED", "true").lower() != "false"
     ADMIN_USERNAME: str = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
+    # "Try the demo" button on the login page: a read-only guest session for public visitors
+    # (e.g. people arriving from LinkedIn). Needs no user in the database. DEMO_LOGIN=false turns it off.
+    DEMO_LOGIN: bool = os.getenv("DEMO_LOGIN", "true").lower() != "false"
 
     # Waiting patients' waiting time goes up with real time while the backend runs.
     LIVE_WAIT_CLOCK: bool = os.getenv("LIVE_WAIT_CLOCK", "true").lower() != "false"

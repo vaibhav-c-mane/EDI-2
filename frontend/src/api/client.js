@@ -4,12 +4,22 @@ export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8
 
 const client = axios.create({ baseURL: API_BASE, timeout: 20000 });
 
-// Attach the login token (stored by AuthContext) to every request.
+// Read-only calculations a viewer (demo guest) may still run; the backend allows the same list.
+const VIEWER_SAFE_POSTS = ['/patients/priority-preview', '/auth/demo', '/auth/login'];
+
+// Attach the login token (stored by AuthContext) to every request. Viewer / demo sessions never
+// send a change: it is stopped here, and the backend refuses it too (403) as a second guard.
 client.interceptors.request.use((config) => {
-  try {
-    const token = JSON.parse(localStorage.getItem('hra_auth'))?.token;
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-  } catch { /* not logged in */ }
+  let auth = null;
+  try { auth = JSON.parse(localStorage.getItem('hra_auth')); } catch { /* not logged in */ }
+  if (auth?.token) config.headers.Authorization = `Bearer ${auth.token}`;
+  const method = (config.method || 'get').toLowerCase();
+  if (auth?.user?.role === 'viewer' && !['get', 'head', 'options'].includes(method)
+      && !VIEWER_SAFE_POSTS.some((p) => (config.url || '').endsWith(p))) {
+    const err = new Error('Demo mode is view-only, so changes are turned off. Everything else works.');
+    err.viewOnly = true;
+    return Promise.reject(err);
+  }
   return config;
 });
 

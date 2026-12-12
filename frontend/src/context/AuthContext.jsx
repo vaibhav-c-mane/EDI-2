@@ -20,6 +20,12 @@ export function AuthProvider({ children }) {
     return { token: data.access_token, user: data.user };
   }, []);
 
+  // "Try the demo": a read-only guest session, no password (backend POST /auth/demo).
+  const demoSignIn = useCallback(async () => {
+    const { data } = await client.post('/auth/demo');
+    return { token: data.access_token, user: data.user };
+  }, []);
+
   const commit = useCallback((value) => {
     localStorage.setItem(KEY, JSON.stringify(value));
     setAuth(value);
@@ -41,7 +47,7 @@ export function AuthProvider({ children }) {
     return () => client.interceptors.response.eject(id);
   }, [logout]);
 
-  return <AuthContext.Provider value={{ user: auth?.user, token: auth?.token, login, signIn, commit, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user: auth?.user, token: auth?.token, isViewer: auth?.user?.role === 'viewer', login, signIn, demoSignIn, commit, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

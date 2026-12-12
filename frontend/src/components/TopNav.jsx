@@ -87,7 +87,7 @@ function Dropdown({ label, trigger, children, align = 'center', active = false, 
 
 export default function TopNav({ open, onToggle }) {
   const { alertCounts, backendOk, retry, refreshCounts } = useAppData();
-  const { user, logout } = useAuth();
+  const { user, logout, isViewer } = useAuth();
   const { pathname } = useLocation();
   const { run, busy } = useAction();
   const alerts = alertCounts?.total || 0;
@@ -150,9 +150,11 @@ export default function TopNav({ open, onToggle }) {
                     <button type="button" className="menu-item" onClick={() => { close(); retry(); }}>
                       <span className="menu-ico"><RefreshCw size={15} /></span>Reload shared data
                     </button>
-                    <button type="button" className="menu-item" disabled={busy} onClick={() => rescan(close)}>
-                      <span className="menu-ico"><ScanSearch size={15} /></span>Run shortage scan
-                    </button>
+                    {!isViewer && (
+                      <button type="button" className="menu-item" disabled={busy} onClick={() => rescan(close)}>
+                        <span className="menu-ico"><ScanSearch size={15} /></span>Run shortage scan
+                      </button>
+                    )}
                     <Link to="/reports" className="menu-item" onClick={close}>
                       <span className="menu-ico"><BarChart3 size={15} /></span>Reports & CSV export
                     </Link>
@@ -168,9 +170,11 @@ export default function TopNav({ open, onToggle }) {
                     <span>{user?.username}<span className="menu-sub">Role: {user?.role}</span></span>
                   </div>
                   <div className="menu-sep" />
-                  <button type="button" className="menu-item" onClick={() => { close(); setPwOpen(true); }}>
-                    <span className="menu-ico"><KeyRound size={15} /></span>Change password
-                  </button>
+                  {!isViewer && (
+                    <button type="button" className="menu-item" onClick={() => { close(); setPwOpen(true); }}>
+                      <span className="menu-ico"><KeyRound size={15} /></span>Change password
+                    </button>
+                  )}
                   {user?.role === 'admin' && (
                     <Link to="/users" className="menu-item" onClick={close}>
                       <span className="menu-ico"><UserCog size={15} /></span>Users
@@ -208,12 +212,16 @@ export default function TopNav({ open, onToggle }) {
               </div>
             ))}
             <div className="menu-sep" />
-            <button type="button" className="menu-item" disabled={busy} onClick={() => rescan(() => {})}>
-              <span className="menu-ico"><ScanSearch size={15} /></span>Run shortage scan
-            </button>
-            <button type="button" className="menu-item" onClick={() => { onToggle(); setPwOpen(true); }}>
-              <span className="menu-ico"><KeyRound size={15} /></span>Change password
-            </button>
+            {!isViewer && (
+              <>
+                <button type="button" className="menu-item" disabled={busy} onClick={() => rescan(() => {})}>
+                  <span className="menu-ico"><ScanSearch size={15} /></span>Run shortage scan
+                </button>
+                <button type="button" className="menu-item" onClick={() => { onToggle(); setPwOpen(true); }}>
+                  <span className="menu-ico"><KeyRound size={15} /></span>Change password
+                </button>
+              </>
+            )}
             {user?.role === 'admin' && (
               <Link to="/users" className="menu-item" onClick={onToggle}>
                 <span className="menu-ico"><UserCog size={15} /></span>Users

@@ -446,6 +446,16 @@ dl.details dd { margin: 0; }
 .lp-btn:disabled { cursor: default; }
 .lp-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #f6a050, #f2711e, #d81f26); transform: translateX(-101%); transition: transform 0.45s ease; }
 .lp-btn > span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+.lp-or { display: flex; align-items: center; gap: 12px; margin: 14px 0 2px; color: #9a918a; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.lp-or::before, .lp-or::after { content: ''; flex: 1; height: 1px; background: rgba(0, 0, 0, 0.12); }
+.lp-demo { height: 48px; border: 1.5px solid #111; border-radius: 10px; background: rgba(255, 255, 255, 0.55); color: #111; font: inherit; font-weight: 600; font-size: 0.92rem;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.lp-demo:hover { background: #111; color: #fff; transform: translateY(-1px); }
+.lp-demo:disabled { cursor: default; opacity: 0.6; }
+.lp-demo-note { margin: 8px 0 0; font-size: 0.78rem; color: #7a716a; text-align: center; }
+.lp.go .lp-demo { opacity: 0; }
+.demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px;
+  border: 1px solid #111; border-radius: 999px; background: #fff; font-size: 0.88rem; }
 .lp-hint { margin: 14px 0 0; font-size: 0.8rem; color: #7a716a; }
 .lp .notice { margin-bottom: 4px; }
 

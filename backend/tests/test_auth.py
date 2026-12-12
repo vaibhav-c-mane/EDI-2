@@ -86,3 +86,18 @@ def test_lock_is_per_device(client, admin):
     # the real user on another device can still log in
     assert client.post("/api/auth/login", json={"username": "locky2", "password": "right-pass-1"},
                        headers={"X-Forwarded-For": "198.51.100.7"}).status_code == 200
+
+
+def test_demo_guest_can_look_but_not_change(client):
+    r = client.post("/api/auth/demo")
+    assert r.status_code == 200 and r.json()["user"]["role"] == "viewer"
+    guest = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert client.get("/api/auth/me", headers=guest).json()["username"] == "guest"
+    assert client.get("/api/dashboard/summary", headers=guest).status_code == 200
+    assert client.get("/api/patients", headers=guest).status_code == 200
+    # reading-only calculations are allowed, changes are not
+    assert client.post("/api/alerts/scan", headers=guest).status_code == 403
+    assert client.post("/api/auth/change-password", headers=guest,
+                       json={"current_password": "x", "new_password": "12345678"}).status_code == 403
+    assert client.get("/api/auth/users", headers=guest).status_code == 403
+    assert client.get("/api/auth/activity", headers=guest).status_code == 403

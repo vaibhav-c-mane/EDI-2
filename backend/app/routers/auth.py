@@ -68,8 +68,25 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     return {"access_token": create_token(user.username, user.role), "token_type": "bearer", "user": _public(user)}
 
 
+# The demo guest is not a database user: it exists only inside its signed token.
+DEMO_USER = {"id": 0, "username": "guest", "full_name": "Demo visitor", "role": "viewer"}
+
+
+@router.post("/demo")
+def demo_login():
+    """Public "Try the demo" login: a read-only (viewer) session with no password, so visitors
+    can explore the live system. Turned off with DEMO_LOGIN=false."""
+    from app.config import settings
+    if not settings.DEMO_LOGIN:
+        raise HTTPException(status_code=404, detail="The demo login is turned off.")
+    return {"access_token": create_token(DEMO_USER["username"], DEMO_USER["role"]),
+            "token_type": "bearer", "user": DEMO_USER}
+
+
 @router.get("/me")
 def me(request: Request, db: Session = Depends(get_db)):
+    if request.state.user.get("sub") == DEMO_USER["username"] and request.state.user.get("role") == "viewer":
+        return DEMO_USER
     user = db.scalar(select(User).where(User.username == request.state.user["sub"]))
     if user is None:
         raise HTTPException(status_code=401, detail="User no longer exists.")

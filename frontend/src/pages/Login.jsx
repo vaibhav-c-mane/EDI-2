@@ -9,7 +9,7 @@ import Logo from '../components/Logo.jsx';
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export default function Login({ onEnter }) {
-  const { signIn, commit } = useAuth();
+  const { signIn, demoSignIn, commit } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
@@ -24,12 +24,11 @@ export default function Login({ onEnter }) {
     return () => clearTimeout(timer.current);
   }, []);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const enter = async (getSession) => {
     setBusy(true);
     setError(null);
     try {
-      const session = await signIn(username, password);
+      const session = await getSession();
       if (reducedMotion()) { commit(session); return; }
       setGoing(true); // button fills, form fades, the 3D cross zooms away
       timer.current = setTimeout(() => { onEnter?.(); commit(session); }, 1050); // then the doors open
@@ -38,6 +37,8 @@ export default function Login({ onEnter }) {
       setBusy(false);
     }
   };
+  const submit = (e) => { e.preventDefault(); enter(() => signIn(username, password)); };
+  const tryDemo = () => enter(demoSignIn);
 
   const dbUp = health?.database === 'connected';
   return (
@@ -68,6 +69,11 @@ export default function Login({ onEnter }) {
           <button className="lp-btn" type="submit" disabled={busy}>
             <span>{going ? 'Welcome' : busy ? 'Signing in…' : 'Log in'} <ArrowRight size={16} /></span>
           </button>
+          <div className="lp-or"><span>or</span></div>
+          <button className="lp-demo" type="button" onClick={tryDemo} disabled={busy}>
+            Just visiting? Explore the live demo <ArrowRight size={15} />
+          </button>
+          <p className="lp-demo-note">View-only guest access. No sign-up needed.</p>
         </form>
       </main>
 
